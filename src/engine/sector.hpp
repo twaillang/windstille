@@ -111,6 +111,7 @@ public:
 
   void set_music(std::string const& filename);
   void set_music_loop(bool loop);
+  void set_init_script(std::string const& filename);
 
   void add(GameObjectHandle object);
 

@@ -46,6 +46,11 @@ SectorModelBuilder::SectorModelBuilder(std::string const& filename, SectorModel&
       m_sector.set_ambient_color(ambient_color);
     }
 
+    std::string init_script;
+    if (reader.read("init-script", init_script)) {
+      m_sector.set_init_script(init_script);
+    }
+
     std::string music;
     if (reader.read("music", music)) {
       m_sector.set_music(music);

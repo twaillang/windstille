@@ -237,10 +237,17 @@ ScriptManager::run_script_file(Pathname const& filename, bool global)
 void
 ScriptManager::update()
 {
-  for(SquirrelThreads::iterator i = squirrel_vms.begin(); i != squirrel_vms.end(); ++i)
+  SquirrelThreads const threads = squirrel_vms;
+  for (std::shared_ptr<SquirrelThread> const& thread : threads)
   {
-    (*i)->update();
+    thread->update();
   }
+}
+
+void
+ScriptManager::clear()
+{
+  squirrel_vms.clear();
 }
 
 std::shared_ptr<SquirrelThread>

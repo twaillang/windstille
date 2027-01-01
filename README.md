@@ -189,6 +189,28 @@ The music plays once. With `(music-loop #t)` it starts over whenever it
 ends.
 
 
+Level Scripts
+-------------
+
+A level can name a Squirrel script that runs when the level starts. It
+is looked up in the directory of the level file:
+
+    (init-script "init.nut")
+
+The functions `init()` and `run()` of the script are called in this
+order, both are optional. `run()` may wait, objects of the level are
+reached by their name:
+
+    function run()
+    {
+      wait(2);
+      objects.lamp.set_active(false);
+    }
+
+When the script is missing or fails, the game prints an error and the
+level starts without it.
+
+
 Installation
 ------------
 

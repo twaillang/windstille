@@ -37,6 +37,7 @@ SectorModel::SectorModel() :
   m_layers(),
   m_timeline(new Timeline()),
   ambient_color(),
+  m_init_script("init.nut"),
   m_music(),
   m_music_loop(false),
   m_signal_layers_changed()
@@ -49,6 +50,7 @@ SectorModel::SectorModel(std::string const& filename) :
   m_layers(),
   m_timeline(new Timeline()),
   ambient_color(),
+  m_init_script(),
   m_music(),
   m_music_loop(false),
   m_signal_layers_changed()
@@ -238,7 +240,10 @@ SectorModel::write(FileWriter& writer) const
   {
     writer.write("music-loop", m_music_loop);
   }
-  writer.write("init-script", "init.nut");
+  if (!m_init_script.empty())
+  {
+    writer.write("init-script", m_init_script);
+  }
   writer.begin_collection("timeline");
   m_timeline->write(writer);
   writer.end_collection();

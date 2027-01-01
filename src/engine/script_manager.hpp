@@ -90,6 +90,8 @@ public:
   std::shared_ptr<SquirrelThread> run_script_file(Pathname const& filename, bool global = false);
   std::shared_ptr<SquirrelThread> create_script(HSQUIRRELVM parent_vm, bool isolated);
 
+  void clear();
+
   HSQUIRRELVM get_vm() const { return vm; }
 
   std::shared_ptr<SquirrelThread> get_thread(HSQUIRRELVM v) const;

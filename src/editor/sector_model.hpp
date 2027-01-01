@@ -73,6 +73,9 @@ public:
   void set_ambient_color(surf::Color const& color) { ambient_color = color; }
   surf::Color get_ambient_color() const { return ambient_color; }
 
+  void set_init_script(std::string const& filename) { m_init_script = filename; }
+  std::string const& get_init_script() const { return m_init_script; }
+
   void set_music(std::string const& filename) { m_music = filename; }
   std::string const& get_music() const { return m_music; }
 
@@ -107,6 +110,7 @@ private:
   Layers m_layers;
   TimelineHandle m_timeline;
   surf::Color ambient_color;
+  std::string m_init_script;
   std::string m_music;
   bool m_music_loop;
   ObservableSignal<void()> m_signal_layers_changed;

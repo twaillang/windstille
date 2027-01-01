@@ -22,6 +22,7 @@
 
 #include <sstream>
 
+#include <logmich/log.hpp>
 
 #include "app/app.hpp"
 #include "app/sound_manager.hpp"
@@ -75,6 +76,7 @@ Sector::Sector(Pathname const& arg_filename) :
 
 Sector::~Sector()
 {
+  ScriptManager::current()->clear();
 }
 
 
@@ -97,7 +99,22 @@ Sector::activate()
   {
     Pathname path = get_directory();
     path.append_path(init_script);
-    vm = ScriptManager::current()->run_script_file(path);
+
+    if (!path.exists())
+    {
+      log_error("{}: init-script '{}' not found", filename.get_sys_path(), path.get_sys_path());
+    }
+    else
+    {
+      try
+      {
+        vm = ScriptManager::current()->run_script_file(path);
+      }
+      catch (std::exception const& err)
+      {
+        log_error("{}: init-script failed: {}", filename.get_sys_path(), err.what());
+      }
+    }
   }
 }
 
@@ -252,6 +269,13 @@ void
 Sector::set_music_loop(bool loop)
 {
   music_loop = loop;
+}
+
+
+void
+Sector::set_init_script(std::string const& filename_)
+{
+  init_script = filename_;
 }
 
 

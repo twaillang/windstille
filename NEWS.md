@@ -2,6 +2,7 @@ Windstille 0.4.0
 ----------------
  - new Gtkmm based level editor
  - play the music that levels name, and loop it when they ask for it
+ - run the init-script that levels name
  - record videos with --record-video FILE or F5, needs ffmpeg
  - record input with --record FILE and play it back with --play FILE
 

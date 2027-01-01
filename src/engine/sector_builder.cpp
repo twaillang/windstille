@@ -71,7 +71,12 @@ SectorBuilder::parse_body(ReaderMapping const& reader)
   }
 
   //reader.read("name",          name);
-  //reader.read("init-script",   init_script);
+
+  std::string init_script;
+  if (reader.read("init-script", init_script))
+  {
+    m_sector.set_init_script(init_script);
+  }
 
   std::string music;
   if (reader.read("music", music))
