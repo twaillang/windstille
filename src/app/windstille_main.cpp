@@ -262,15 +262,23 @@ WindstilleMain::main(int argc, char** argv)
         // FIXME: Replace this with Physfs stuff
         int count = 0;
         Pathname filename;
-        do {
-          std::ostringstream oss;
-          oss << "screenshots/windstille" << std::setfill('0') << std::setw(4) << count << ".png";
-          filename = Pathname(oss.str(), Pathname::kUserPath);
-          count += 1;
-        } while(filename.exists());
+        try
+        {
+          std::filesystem::create_directories(Pathname("screenshots", Pathname::kUserPath).get_sys_path());
+          do {
+            std::ostringstream oss;
+            oss << "screenshots/windstille" << std::setfill('0') << std::setw(4) << count << ".png";
+            filename = Pathname(oss.str(), Pathname::kUserPath);
+            count += 1;
+          } while(filename.exists());
 
-        surf::save(g_app.window().screenshot(), filename);
-        ConsoleLog << "Writing screenshot to: '" << filename << "'" << std::endl;
+          surf::save(g_app.window().screenshot(), filename);
+          ConsoleLog << "Writing screenshot to: '" << filename << "'" << std::endl;
+        }
+        catch (std::exception const& err)
+        {
+          ConsoleLog << "Couldn't save the screenshot: " << err.what() << std::endl;
+        }
       });
 
       run(recording);
