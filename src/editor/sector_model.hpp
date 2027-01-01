@@ -21,6 +21,7 @@
 
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -82,6 +83,9 @@ public:
   void set_music_loop(bool loop) { m_music_loop = loop; }
   bool get_music_loop() const { return m_music_loop; }
 
+  void set_spawnpoint(glm::vec2 const& pos) { m_spawnpoint = pos; }
+  std::optional<glm::vec2> const& get_spawnpoint() const { return m_spawnpoint; }
+
   Layers const& get_layers() const { return m_layers; }
   LayerHandle get_layer(std::size_t index) const;
   std::size_t get_layer_index(LayerHandle layer) const;
@@ -113,6 +117,7 @@ private:
   std::string m_init_script;
   std::string m_music;
   bool m_music_loop;
+  std::optional<glm::vec2> m_spawnpoint;
   ObservableSignal<void()> m_signal_layers_changed;
 
   void notify_layers_changed();

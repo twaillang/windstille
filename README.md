@@ -189,6 +189,20 @@ The music plays once. With `(music-loop #t)` it starts over whenever it
 ends.
 
 
+Start Position
+--------------
+
+A level says where the player starts, in pixels from the top left, next
+to its other settings at the top of the `.wst` file:
+
+    (spawnpoint (pos 480 600))
+
+The position is where the feet are. Put it on or a little above a floor,
+which is a solid tile or a line of the navigation graph, otherwise the
+player falls. Without it the player starts at 300 200 in levels with
+tilemaps and at 200 600 in all others.
+
+
 Level Scripts
 -------------
 

@@ -44,6 +44,7 @@ Sector::Sector(Pathname const& arg_filename) :
   music(),
   music_loop(false),
   init_script(),
+  spawnpoint(),
   vm(),
   objects(),
   new_objects(),
@@ -63,12 +64,16 @@ Sector::Sector(Pathname const& arg_filename) :
 
     // Spawn the Player
     player.reset(new Player());
-    player->set_pos(glm::vec2(300,200));
+    player->set_pos(spawnpoint.value_or(glm::vec2(300,200)));
     add(player);
   }
   else
   {
     doll.reset(new Doll());
+    if (spawnpoint)
+    {
+      doll->set_pos(*spawnpoint);
+    }
     add(doll);
   }
 }
@@ -276,6 +281,13 @@ void
 Sector::set_init_script(std::string const& filename_)
 {
   init_script = filename_;
+}
+
+
+void
+Sector::set_spawnpoint(glm::vec2 const& pos)
+{
+  spawnpoint = pos;
 }
 
 

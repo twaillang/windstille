@@ -59,6 +59,13 @@ Doll::~Doll()
 }
 
 void
+Doll::set_pos(glm::vec2 const& pos)
+{
+  m_pos = pos;
+  m_last_pos = pos;
+}
+
+void
 Doll::draw (SceneContext& sc)
 {
   {

@@ -73,6 +73,7 @@ public:
   void update(wstinput::Controller const& controller, float delta);
 
   glm::vec2 get_pos() const { return m_pos; }
+  void set_pos(glm::vec2 const& pos);
 
 private:
   void walk(glm::vec2 const& adv);

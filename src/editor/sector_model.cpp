@@ -40,6 +40,7 @@ SectorModel::SectorModel() :
   m_init_script("init.nut"),
   m_music(),
   m_music_loop(false),
+  m_spawnpoint(),
   m_signal_layers_changed()
 {
   add_layer("Scene");
@@ -53,6 +54,7 @@ SectorModel::SectorModel(std::string const& filename) :
   m_init_script(),
   m_music(),
   m_music_loop(false),
+  m_spawnpoint(),
   m_signal_layers_changed()
 {
   SectorModelBuilder(filename, *this);
@@ -243,6 +245,12 @@ SectorModel::write(FileWriter& writer) const
   if (!m_init_script.empty())
   {
     writer.write("init-script", m_init_script);
+  }
+  if (m_spawnpoint)
+  {
+    writer.begin_object("spawnpoint");
+    writer.write("pos", *m_spawnpoint);
+    writer.end_object();
   }
   writer.begin_collection("timeline");
   m_timeline->write(writer);

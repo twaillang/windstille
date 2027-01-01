@@ -61,6 +61,14 @@ SectorModelBuilder::SectorModelBuilder(std::string const& filename, SectorModel&
       m_sector.set_music_loop(music_loop);
     }
 
+    ReaderMapping spawnpoint;
+    if (reader.read("spawnpoint", spawnpoint)) {
+      glm::vec2 pos(0.0f, 0.0f);
+      if (spawnpoint.read("pos", pos)) {
+        m_sector.set_spawnpoint(pos);
+      }
+    }
+
     ReaderMapping navigation_map;
     reader.read("navigation", navigation_map);
     m_sector.get_nav_graph().load(navigation_map, m_id_table);

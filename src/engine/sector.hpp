@@ -22,8 +22,10 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <optional>
 
 #include <geom/fwd.hpp>
+#include <glm/glm.hpp>
 #include <surf/color.hpp>
 #include <wstdisplay/fwd.hpp>
 
@@ -57,6 +59,7 @@ private:
   std::string music;
   bool music_loop;
   std::string init_script;
+  std::optional<glm::vec2> spawnpoint;
 
   std::shared_ptr<SquirrelThread> vm;
 
@@ -112,6 +115,7 @@ public:
   void set_music(std::string const& filename);
   void set_music_loop(bool loop);
   void set_init_script(std::string const& filename);
+  void set_spawnpoint(glm::vec2 const& pos);
 
   void add(GameObjectHandle object);
 

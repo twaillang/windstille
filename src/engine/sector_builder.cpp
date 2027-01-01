@@ -78,6 +78,16 @@ SectorBuilder::parse_body(ReaderMapping const& reader)
     m_sector.set_init_script(init_script);
   }
 
+  ReaderMapping spawnpoint;
+  if (reader.read("spawnpoint", spawnpoint))
+  {
+    glm::vec2 pos(0.0f, 0.0f);
+    if (spawnpoint.read("pos", pos))
+    {
+      m_sector.set_spawnpoint(pos);
+    }
+  }
+
   std::string music;
   if (reader.read("music", music))
   {
