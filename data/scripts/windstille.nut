@@ -42,7 +42,7 @@ state <- {}
 
 function nightvision_enabled(...)
 {
-  if (vargc == 1) 
+  if (vargv.len() == 1) 
     {
       if (has_nightvision) 
         {
@@ -62,7 +62,7 @@ function nightvision_enabled(...)
 
 function game_speed(...)
 {
-  if (vargc == 1) 
+  if (vargv.len() == 1) 
     {
       set_game_speed(vargv[0]);
     } else {
@@ -131,41 +131,41 @@ function testo(spritename)
 
 function fadein(...)
 {
-  if (vargc == 0) 
+  if (vargv.len() == 0) 
     {
       internal_fadein(1);
     } 
-  else if (vargc == 1) 
+  else if (vargv.len() == 1) 
     {
       internal_fadein(vargv[0]);
     } 
   else 
     {
-      print("fadeout: Wrong number of arguments: " + vargc);
+      print("fadeout: Wrong number of arguments: " + vargv.len());
     }
 }
 
 function fadeout(...)
 {
-  if (vargc == 0)
+  if (vargv.len() == 0)
     {
       internal_fadeout_rgb(1, 0, 0, 0);
     }
-  else if (vargc == 1)
+  else if (vargv.len() == 1)
     {
       internal_fadeout_rgb(vargv[0],  0, 0, 0);
     }
-  else if (vargc == 3)
+  else if (vargv.len() == 3)
     {
       internal_fadeout_rgb(1,  vargv[0], vargv[1], vargv[2]);
     }
-  else if (vargc == 4)
+  else if (vargv.len() == 4)
     {
       internal_fadeout_rgb(vargv[0], vargv[1], vargv[2], vargv[3]);
     }
   else
     {
-      print("fadeout: Wrong number of arguments: " + vargc);
+      print("fadeout: Wrong number of arguments: " + vargv.len());
     }
 }
 
