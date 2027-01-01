@@ -23,6 +23,7 @@
 #include <iostream>
 
 #include "engine/sector.hpp"
+#include "objects/doll.hpp"
 #include "objects/player.hpp"
 
 namespace windstille {
@@ -34,24 +35,23 @@ Trigger::Trigger(ReaderMapping const& props) :
   last_trigger(),
   one_time_trigger(false)
 {
-  float x = -1;
-  float y = -1;
+  float x = 0;
+  float y = 0;
   float width = -1;
   float height = -1;
 
-  props.read("x", x);
-  props.read("y", y);
+  bool const has_pos = props.read("x", x) && props.read("y", y);
   props.read("width", width);
   props.read("height", height);
   props.read("callback", callback);
   props.read("one-time-trigger", one_time_trigger);
 
-  if(x < 0 || y < 0 || width < 0 || height < 0)
+  if(!has_pos || width < 0 || height < 0)
     throw std::runtime_error("Invalid or missing area in Trigger object");
 
   area = geom::frect(x, y,
-                     area.left() + width,
-                     area.top() + height);
+                     x + width,
+                     y + height);
 }
 
 Trigger::~Trigger()
@@ -67,8 +67,15 @@ void
 Trigger::update(float /*delta*/)
 {
   //FIXME use proper collision detection
-  Player* player = Player::current();
-  if (!geom::contains(area, geom::fpoint(player->get_pos())))
+  glm::vec2 pos(0.0f, 0.0f);
+  if (Player::current())
+    pos = Player::current()->get_pos();
+  else if (Doll::current())
+    pos = Doll::current()->get_pos();
+  else
+    return;
+
+  if (!geom::contains(area, geom::fpoint(pos)))
   {
     last_trigger = false;
     return;
