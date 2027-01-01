@@ -5,9 +5,19 @@
   (name "")
   (ambient-color 0.5 0.5 0.5 1)
   (init-script "init.nut")
+  (spawnpoint (pos 250 560))
   (navigation
-    (nodes)
-    (edges))
+    (nodes
+      (node
+        (id "floor1")
+        (pos -143 563))
+      (node
+        (id "floor2")
+        (pos 2156 563)))
+    (edges
+      (edge
+        (lhs-node "floor1")
+        (rhs-node "floor2"))))
   (layers
     (layer
       (name "Background")

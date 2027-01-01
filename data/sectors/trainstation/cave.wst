@@ -5,9 +5,37 @@
   (name "")
   (ambient-color 0 0 0 1)
   (init-script "init.nut")
+  (spawnpoint (pos 900 535))
   (navigation
-    (nodes)
-    (edges))
+    (nodes
+      (node
+        (id "floor1")
+        (pos 456 538))
+      (node
+        (id "floor2")
+        (pos 918 538))
+      (node
+        (id "floor3")
+        (pos 966 526))
+      (node
+        (id "floor4")
+        (pos 1102 423))
+      (node
+        (id "floor5")
+        (pos 1160 388)))
+    (edges
+      (edge
+        (lhs-node "floor1")
+        (rhs-node "floor2"))
+      (edge
+        (lhs-node "floor2")
+        (rhs-node "floor3"))
+      (edge
+        (lhs-node "floor3")
+        (rhs-node "floor4"))
+      (edge
+        (lhs-node "floor4")
+        (rhs-node "floor5"))))
   (layers
     (layer
       (name "BackgroundBG")
