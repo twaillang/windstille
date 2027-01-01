@@ -5,6 +5,7 @@
   (name "")
   (ambient-color 0 0 0 1)
   (init-script "init.nut")
+  (spawnpoint (pos 480 600))
   (navigation
     (nodes
       (node
