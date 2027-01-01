@@ -330,7 +330,12 @@ WrapperCreator::create_function_wrapper(Class* _class, Function* function)
     // retrieve pointer to class instance
     if(_class != nullptr && function->type != Function::CONSTRUCTOR) {
         out << ind << "SQUserPointer data;\n";
-        out << ind << "if(SQ_FAILED(sq_getinstanceup(vm, 1, &data, nullptr, SQTrue)) || !data) {\n";
+        out << "#if SQUIRREL_VERSION_NUMBER >= 320\n";
+        out << ind << "SQRESULT const res = sq_getinstanceup(vm, 1, &data, nullptr, SQTrue);\n";
+        out << "#else\n";
+        out << ind << "SQRESULT const res = sq_getinstanceup(vm, 1, &data, nullptr);\n";
+        out << "#endif\n";
+        out << ind << "if(SQ_FAILED(res) || !data) {\n";
         out << ind << ind << "sq_throwerror(vm, _SC(\"'" << function->name << "' called without instance\"));\n";
         out << ind << ind << "return SQ_ERROR;\n";
         out << ind << "}\n";
