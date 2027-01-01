@@ -26,6 +26,7 @@
 
 #include "app/app.hpp"
 #include "app/controller_def.hpp"
+#include "app/globals.hpp"
 #include "collision/collision_engine.hpp"
 #include "collision/stair_contact.hpp"
 #include "engine/sector.hpp"
@@ -99,7 +100,7 @@ Player::~Player()
 void
 Player::draw (SceneContext& sc)
 {
-  if (1)
+  if (navigation_debug)
   { // draw the 'stand-on' tile
     wstdisplay::Canvas::Scope scope(sc.highlight());
     sc.highlight().set_z(10000.0f);
