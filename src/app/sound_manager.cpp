@@ -20,6 +20,7 @@
 #include "app/sound_manager.hpp"
 
 #include <wstsound/sound_manager.hpp>
+#include <wstsound/sound_source.hpp>
 
 #include "util/pathname.hpp"
 
@@ -60,7 +61,18 @@ SoundManager::play_music(Pathname const& filename)
 void
 SoundManager::stop_music(bool fade)
 {
-  //m_current_music()->set_fading()
+  if (!m_current_music)
+  {
+    return;
+  }
+  else if (fade)
+  {
+    m_current_music->set_fading(wstsound::FadeDirection::Out, 1.0f);
+  }
+  else
+  {
+    m_current_music.reset();
+  }
 }
 
 void

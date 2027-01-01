@@ -83,7 +83,14 @@ Sector::activate()
   commit_adds();
   commit_removes();
 
-  g_app.sound().play_music(Pathname(music, Pathname::kDataPath));
+  if (music.empty())
+  {
+    g_app.sound().stop_music(false);
+  }
+  else
+  {
+    g_app.sound().play_music(Pathname(music, Pathname::kDataPath));
+  }
 
   if (!init_script.empty())
   {
@@ -232,6 +239,12 @@ Sector::set_ambient_light(surf::Color const& color)
   ambient_light = color;
 }
 
+
+void
+Sector::set_music(std::string const& filename_)
+{
+  music = filename_;
+}
 
 surf::Color
 Sector::get_ambient_light() const

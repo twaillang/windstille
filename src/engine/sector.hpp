@@ -108,6 +108,8 @@ public:
   void  set_ambient_light(surf::Color const& color);
   surf::Color get_ambient_light() const;
 
+  void set_music(std::string const& filename);
+
   void add(GameObjectHandle object);
 
   CollisionEngine* get_collision_engine() const { return collision_engine.get(); }

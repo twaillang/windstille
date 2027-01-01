@@ -71,8 +71,13 @@ SectorBuilder::parse_body(ReaderMapping const& reader)
   }
 
   //reader.read("name",          name);
-  //reader.read("music",         music);
   //reader.read("init-script",   init_script);
+
+  std::string music;
+  if (reader.read("music", music))
+  {
+    m_sector.set_music(music);
+  }
 
   surf::Color ambient_light;
   if (reader.read("ambient-color", ambient_light))
