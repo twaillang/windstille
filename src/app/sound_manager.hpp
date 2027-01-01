@@ -42,7 +42,7 @@ public:
 
   void play(Pathname const& filename);
 
-  void play_music(Pathname const& filename);
+  void play_music(Pathname const& filename, bool loop = false);
   void stop_music(bool fade = true);
 
   void enable_sound(bool enable);

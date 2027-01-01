@@ -68,12 +68,14 @@ SoundManager::play(Pathname const& filename)
 }
 
 void
-SoundManager::play_music(Pathname const& filename)
+SoundManager::play_music(Pathname const& filename, bool loop)
 {
   // Music is often Ogg; R36S builds may omit libvorbis. Never let a failed
   // load abort the process (exception unwind can still be fragile mid-frame).
   try {
-    m_current_music = m_manager->music().play(filename.get_sys_path());
+    m_current_music = m_manager->music().prepare(filename.get_sys_path());
+    m_current_music->set_looping(loop);
+    m_current_music->play();
   } catch (std::exception const& err) {
     std::cerr << "play_music: " << filename << ": " << err.what() << std::endl;
   } catch (...) {

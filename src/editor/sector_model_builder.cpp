@@ -46,6 +46,16 @@ SectorModelBuilder::SectorModelBuilder(std::string const& filename, SectorModel&
       m_sector.set_ambient_color(ambient_color);
     }
 
+    std::string music;
+    if (reader.read("music", music)) {
+      m_sector.set_music(music);
+    }
+
+    bool music_loop = false;
+    if (reader.read("music-loop", music_loop)) {
+      m_sector.set_music_loop(music_loop);
+    }
+
     ReaderMapping navigation_map;
     reader.read("navigation", navigation_map);
     m_sector.get_nav_graph().load(navigation_map, m_id_table);

@@ -79,6 +79,12 @@ SectorBuilder::parse_body(ReaderMapping const& reader)
     m_sector.set_music(music);
   }
 
+  bool music_loop = false;
+  if (reader.read("music-loop", music_loop))
+  {
+    m_sector.set_music_loop(music_loop);
+  }
+
   surf::Color ambient_light;
   if (reader.read("ambient-color", ambient_light))
   {

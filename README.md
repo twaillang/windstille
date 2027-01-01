@@ -176,6 +176,19 @@ value:
     800 end
 
 
+Level Music
+-----------
+
+A level names its music next to its other settings at the top of the
+`.wst` file, as a path inside the data directory:
+
+    (music "music/techdemo.ogg")
+    (music-loop #t)
+
+The music plays once. With `(music-loop #t)` it starts over whenever it
+ends.
+
+
 Installation
 ------------
 

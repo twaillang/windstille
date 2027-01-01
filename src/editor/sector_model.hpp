@@ -73,6 +73,12 @@ public:
   void set_ambient_color(surf::Color const& color) { ambient_color = color; }
   surf::Color get_ambient_color() const { return ambient_color; }
 
+  void set_music(std::string const& filename) { m_music = filename; }
+  std::string const& get_music() const { return m_music; }
+
+  void set_music_loop(bool loop) { m_music_loop = loop; }
+  bool get_music_loop() const { return m_music_loop; }
+
   Layers const& get_layers() const { return m_layers; }
   LayerHandle get_layer(std::size_t index) const;
   std::size_t get_layer_index(LayerHandle layer) const;
@@ -101,6 +107,8 @@ private:
   Layers m_layers;
   TimelineHandle m_timeline;
   surf::Color ambient_color;
+  std::string m_music;
+  bool m_music_loop;
   ObservableSignal<void()> m_signal_layers_changed;
 
   void notify_layers_changed();

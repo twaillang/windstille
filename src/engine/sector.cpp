@@ -41,6 +41,7 @@ Sector::Sector(Pathname const& arg_filename) :
   filename(arg_filename),
   name(),
   music(),
+  music_loop(false),
   init_script(),
   vm(),
   objects(),
@@ -89,7 +90,7 @@ Sector::activate()
   }
   else
   {
-    g_app.sound().play_music(Pathname(music, Pathname::kDataPath));
+    g_app.sound().play_music(Pathname(music, Pathname::kDataPath), music_loop);
   }
 
   if (!init_script.empty())
@@ -245,6 +246,14 @@ Sector::set_music(std::string const& filename_)
 {
   music = filename_;
 }
+
+
+void
+Sector::set_music_loop(bool loop)
+{
+  music_loop = loop;
+}
+
 
 surf::Color
 Sector::get_ambient_light() const

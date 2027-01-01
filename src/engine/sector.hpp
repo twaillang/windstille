@@ -55,6 +55,7 @@ private:
   Pathname filename;
   std::string name;
   std::string music;
+  bool music_loop;
   std::string init_script;
 
   std::shared_ptr<SquirrelThread> vm;
@@ -109,6 +110,7 @@ public:
   surf::Color get_ambient_light() const;
 
   void set_music(std::string const& filename);
+  void set_music_loop(bool loop);
 
   void add(GameObjectHandle object);
 
