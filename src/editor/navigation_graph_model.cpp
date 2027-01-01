@@ -225,7 +225,7 @@ NavigationGraphModel::load(ReaderMapping const& reader, std::map<std::string, Ob
         std::shared_ptr<NavGraphNodeObjectModel> node(new NavGraphNodeObjectModel(map));
 
         std::string id_str;
-        if (map.read("id", id_str)) {
+        if (read_node_id(map, "id", id_str)) {
           id_table[id_str] = node;
         }
 
@@ -254,7 +254,8 @@ NavigationGraphModel::load(ReaderMapping const& reader, std::map<std::string, Ob
         std::string lhs;
         std::string rhs;
 
-        if (map.read("lhs-node", lhs) && map.read("rhs-node", rhs))
+        if ((read_node_id(map, "lhs-node", lhs) && read_node_id(map, "rhs-node", rhs)) ||
+            (read_node_id(map, "node1", lhs) && read_node_id(map, "node2", rhs)))
         {
           std::shared_ptr<NavGraphNodeObjectModel> lhs_node = id_table[lhs];
           std::shared_ptr<NavGraphNodeObjectModel> rhs_node = id_table[rhs];

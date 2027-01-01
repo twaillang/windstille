@@ -225,7 +225,7 @@ SectorBuilder::parse_navgraph(ReaderMapping const& reader)
         if (map.read("pos", pos)) {
           NodeHandle node = m_sector.get_navigation_graph().add_node(pos);
           std::string id;
-          if (map.read("id", id))
+          if (read_node_id(map, "id", id))
           {
             id_to_node[id] = node;
           }
@@ -245,8 +245,10 @@ SectorBuilder::parse_navgraph(ReaderMapping const& reader)
         ReaderMapping const& map = item.get_mapping();
         std::string lhs_node;
         std::string rhs_node;
-        if (map.read("lhs-node", lhs_node) &&
-            map.read("rhs-node", rhs_node))
+        if ((read_node_id(map, "lhs-node", lhs_node) &&
+             read_node_id(map, "rhs-node", rhs_node)) ||
+            (read_node_id(map, "node1", lhs_node) &&
+             read_node_id(map, "node2", rhs_node)))
         {
           std::map<std::string, NodeHandle>::iterator lhs = id_to_node.find(lhs_node);
           std::map<std::string, NodeHandle>::iterator rhs = id_to_node.find(rhs_node);

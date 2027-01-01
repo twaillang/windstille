@@ -39,6 +39,8 @@ using ReaderDocument = prio::ReaderDocument;
 using ReaderMapping = prio::ReaderMapping;
 using ReaderObject = prio::ReaderObject;
 
+bool read_node_id(ReaderMapping const& map, std::string_view key, std::string& value);
+
 } // windstille
 
 namespace prio {

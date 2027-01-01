@@ -21,9 +21,36 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/glm.hpp>
 
+#include <prio/reader_error.hpp>
 #include <surf/color.hpp>
 
 #include "util/file_reader.hpp"
+
+namespace windstille {
+
+bool
+read_node_id(ReaderMapping const& map, std::string_view key, std::string& value)
+{
+  try
+  {
+    return map.read(key, value);
+  }
+  catch (prio::ReaderError const&)
+  {
+    int number = 0;
+    if (!map.read(key, number))
+    {
+      return false;
+    }
+    else
+    {
+      value = std::to_string(number);
+      return true;
+    }
+  }
+}
+
+} // namespace windstille
 
 using namespace windstille;
 
