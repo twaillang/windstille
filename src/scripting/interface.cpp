@@ -207,7 +207,7 @@ bool is_objective_given(std::string const& name)
 
 bool is_objective_complete(std::string const& name)
 {
-  return GameSession::current()->get_pda().is_objective_given(name);
+  return GameSession::current()->get_pda().is_objective_complete(name);
 }
 
 void list_objects()
