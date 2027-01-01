@@ -122,15 +122,12 @@ MenuManager::display_main_menu()
 {
   wstgui::Menu menu("", create_positioned_rect(glm::vec2(400-20, 200), geom::fsize(250, 254)), g_app.style(), false);
 
+  menu.add_button("Story Mode", std::bind(&MenuManager::display_story_menu));
   menu.add_button("Select Scenario", std::bind(&MenuManager::display_scenario_menu));
-  menu.add_button("Navigation Test", std::bind(&MenuManager::menu_show_navigation_test));
-  menu.add_button("Armature Test", std::bind(&MenuManager::menu_show_armature_test));
-  menu.add_button("Geometry Test", std::bind(&MenuManager::menu_show_geometry_test));
-  menu.add_button("Model Viewer", std::bind(&MenuManager::display_models_menu));
-  menu.add_button("Particle Systems", std::bind(&MenuManager::display_particle_menu));
   menu.add_button("Options", std::bind(&MenuManager::display_option_menu));
   menu.add_button("Credits", std::bind(&MenuManager::display_credits));
   menu.add_button("Help", std::bind(&MenuManager::display_help));
+  menu.add_button("Test Screens", std::bind(&MenuManager::display_test_menu));
   menu.add_button("Quit", std::bind(&MenuManager::menu_quit));
 
   { // Construct Copyright box
@@ -154,6 +151,32 @@ MenuManager::display_main_menu()
     text_group->pack(std::move(text));
     menu.get_root()->add_child(std::move(text_group));
   }
+
+  menu.show(g_app.screen());
+}
+
+
+void
+MenuManager::display_story_menu()
+{
+  wstgui::Menu menu("Story Mode", create_centered_rect(400, 300), g_app.style());
+
+  menu.add_button("Not available yet", []{ g_app.screen().pop_overlay(); });
+
+  menu.show(g_app.screen());
+}
+
+
+void
+MenuManager::display_test_menu()
+{
+  wstgui::Menu menu("Test Screens", create_centered_rect(400, 300), g_app.style());
+
+  menu.add_button("Navigation Test", std::bind(&MenuManager::menu_show_navigation_test));
+  menu.add_button("Armature Test", std::bind(&MenuManager::menu_show_armature_test));
+  menu.add_button("Geometry Test", std::bind(&MenuManager::menu_show_geometry_test));
+  menu.add_button("Model Viewer", std::bind(&MenuManager::display_models_menu));
+  menu.add_button("Particle Systems", std::bind(&MenuManager::display_particle_menu));
 
   menu.show(g_app.screen());
 }

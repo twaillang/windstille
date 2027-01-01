@@ -38,6 +38,8 @@ public:
   static void display_option_menu();
   static void display_debug_menu();
   static void display_main_menu();
+  static void display_story_menu();
+  static void display_test_menu();
   static void display_pause_menu();
   static void display_scenario_menu();
   static void display_particle_menu();
