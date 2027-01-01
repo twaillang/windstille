@@ -229,8 +229,7 @@ InventoryImpl::update(float delta, wstinput::Controller const& controller)
   {
     if (handle_pointer(controller) ||
         controller.button_was_pressed(OK_BUTTON) ||
-        controller.button_was_pressed(CANCEL_BUTTON) ||
-        controller.button_was_pressed(INVENTORY_BUTTON))
+        controller.button_was_pressed(CANCEL_BUTTON))
     {
       GameSession::current()->set_control_state(GameSession::GAME);
     }
