@@ -204,13 +204,21 @@ GameSessionImpl::draw(wstdisplay::Canvas& canvas)
     {
       int const boss_energy = Spider::current()->get_energy();
       int const boss_max = Spider::current()->get_max_energy();
-      float const start_x = size.width() - 15.0f - static_cast<float>(boss_max) * 10.0f;
-      for (int i = 0; i < boss_max; ++i)
+      int const bars = std::min(boss_max, 24);
+      int const filled = (boss_energy > 0 && boss_max > 0)
+        ? std::max(1, (boss_energy * bars + boss_max - 1) / boss_max)
+        : 0;
+      int const phase = Spider::current()->get_phase();
+      surf::Color const full_color = (phase >= 3)
+        ? surf::Color(1.0f, 0.16f, 0.12f, 1.0f)
+        : (phase == 2
+           ? surf::Color(1.0f, 0.42f, 0.14f, 1.0f)
+           : surf::Color(0.88f, 0.62f, 0.24f, 1.0f));
+      float const start_x = size.width() - 15.0f - static_cast<float>(bars) * 10.0f;
+      for (int i = 0; i < bars; ++i)
       {
-        surf::Color const color = (i < boss_energy)
-          ? (Spider::current()->is_enraged()
-             ? surf::Color(1.0f, 0.25f, 0.15f, 1.0f)
-             : surf::Color(0.85f, 0.55f, 0.25f, 1.0f))
+        surf::Color const color = (i < filled)
+          ? full_color
           : surf::Color(0.4f, 0.4f, 0.4f, 0.4f);
         canvas.draw(energy_bar,
                     wstdisplay::DrawParams()

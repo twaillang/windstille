@@ -1,0 +1,6 @@
+The PNG layers in this directory (`thorax.png`, `abdomen.png`, `leg_femur.png`,
+`leg_tibia.png`, `leg_tarsus.png`) are orthographic renders extracted directly
+from Windstille's existing 3D model `data/models/characters/spider/spider.wsprite`
+and texture `data/models/characters/spider/spidertexture.png` by Ingo Ruhnke.
+
+License: GPL-3.0-or-later
