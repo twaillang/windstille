@@ -140,8 +140,8 @@ To run it from inside its source directory use:
  % build/windstille -d build/data/
 
 
-Recording Videos
-----------------
+Recording and Playback
+----------------------
 
 Videos need `ffmpeg`, either next to the game or in the `PATH`:
 
@@ -150,6 +150,30 @@ Videos need `ffmpeg`, either next to the game or in the `PATH`:
 F5 starts and stops a video while playing; those are saved in the
 folder `videos` of the user directory. Videos have 50 frames per second
 and the sound of the game. Existing files are never overwritten.
+
+Input can be recorded and played back, which repeats the same moves in
+the same level:
+
+    windstille --record input.txt LEVELFILE
+    windstille --play input.txt
+
+Together with `--record-video` the game films the playback and quits
+when it is over:
+
+    windstille --play input.txt --record-video film.mp4
+
+An input file is plain text and can be written by hand. Each line has
+the frame, 50 of which make a second, the button or axis and its new
+value:
+
+    windstille-demo 1
+    level sectors/trainstation/trainstation.wst
+    seed 5489
+    75 x-axis 1
+    200 x-axis 0
+    225 primary-button 1
+    230 primary-button 0
+    800 end
 
 
 Installation

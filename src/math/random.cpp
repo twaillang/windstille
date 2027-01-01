@@ -29,6 +29,12 @@ namespace windstille {
 Random::Random(unsigned long s)
   : mti(0)
 {
+  seed(s);
+}
+
+void
+Random::seed(unsigned long s)
+{
   mt[0]= s & 0xffffffffUL;
   for (mti=1; mti<N; mti++) {
     mt[mti] =

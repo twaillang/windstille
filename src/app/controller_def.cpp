@@ -49,6 +49,9 @@ wstinput::ControllerDescription get_windstille_controller_description()
   desc.add_button("start-button",     START_BUTTON);
   desc.add_button("debug-button",     DEBUG_BUTTON);
 
+  desc.add_button("escape-button", ESCAPE_BUTTON);
+  desc.add_button("enter-button",  ENTER_BUTTON);
+
   desc.add_axis("left-trigger-axis",  LEFT_TRIGGER_AXIS);
   desc.add_axis("right-trigger-axis", RIGHT_TRIGGER_AXIS);
 

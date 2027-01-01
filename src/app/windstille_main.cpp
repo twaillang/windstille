@@ -189,7 +189,7 @@ WindstilleMain::main(int argc, char** argv)
         }
       });
 
-      Recording recording(*window, screen_manager, sound_manager);
+      Recording recording(*window, input_manager, screen_manager, sound_manager);
       screen_manager.bind_key(SDLK_F5, [&recording]{
         recording.toggle_video();
       });

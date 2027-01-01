@@ -37,6 +37,8 @@ private:
 public:
   Random(unsigned long seed = 5489UL);
 
+  void seed(unsigned long s);
+
   /** generates a random number on [0,0xffffffff]-interval */
   unsigned long rand();
 
