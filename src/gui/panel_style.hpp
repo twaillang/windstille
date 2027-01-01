@@ -9,7 +9,7 @@
 
 namespace wstdisplay {
 class SurfaceManager;
-} // namespace wstdisplay
+}
 
 namespace windstille {
 
@@ -29,7 +29,7 @@ private:
   wstdisplay::Surface m_frame;
 };
 
-} // namespace windstille
+}
 
 #endif
 

@@ -69,6 +69,6 @@ PanelStyle::on_activate() const
   g_app.sound().play(Pathname("sounds/menu_click.wav"));
 }
 
-} // namespace windstille
+}
 
 /* EOF */
