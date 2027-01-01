@@ -87,6 +87,8 @@ public:
 
   geom::isize get_frame_size() const;
 
+  void set_gamma(glm::vec3 const& gamma);
+
   /** Clear \a target, null for the frame's target */
   void clear(surf::Color const& color, FramebufferId target = {});
 

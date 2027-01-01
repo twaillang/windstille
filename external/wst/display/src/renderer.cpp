@@ -79,6 +79,31 @@ void main()
 }
 )";
 
+char const gamma_vert_source[] = R"(
+attribute vec2 a_position;
+attribute vec2 a_texcoord;
+
+varying vec2 v_texcoord;
+
+void main()
+{
+  v_texcoord = a_texcoord;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}
+)";
+
+char const gamma_frag_source[] = R"(
+uniform sampler2D u_texture0;
+uniform vec3 u_exponent;
+
+varying vec2 v_texcoord;
+
+void main()
+{
+  gl_FragColor = vec4(pow(texture2D(u_texture0, v_texcoord).rgb, u_exponent), 1.0);
+}
+)";
+
 constexpr GLuint invalid_handle = 0xffffffffu;
 
 /** Meshes can extend this far in front of and behind the screen, in pixels */
@@ -95,6 +120,10 @@ public:
   Unique<ShaderProgram> default_program;
   Unique<ShaderProgram> mesh_program;
   Unique<Texture> white_texture;
+
+  Unique<ShaderProgram> gamma_program;
+  GLuint gamma_texture = 0;
+  glm::vec3 gamma = glm::vec3(1.0f);
 
   GLuint vao = 0;
   GLuint vertex_buffer = 0;
@@ -133,6 +162,7 @@ public:
     default_program(),
     mesh_program(),
     white_texture(),
+    gamma_program(),
     batches(),
     stats()
   {
@@ -158,6 +188,9 @@ public:
   {
     glDeleteBuffers(1, &vertex_buffer);
     glDeleteBuffers(1, &index_buffer);
+    if (gamma_texture) {
+      glDeleteTextures(1, &gamma_texture);
+    }
     if (vao) {
       glDeleteVertexArrays(1, &vao);
     }
@@ -611,6 +644,51 @@ public:
     // meshes use their own buffers, restore the canvas ones
     bind_canvas_buffers();
   }
+
+  void apply_gamma()
+  {
+    if (gamma == glm::vec3(1.0f)) {
+      return;
+    }
+
+    if (!gamma_program) {
+      gamma_program = device.create_program(gamma_vert_source, gamma_frag_source);
+    }
+    if (!gamma_texture) {
+      glGenTextures(1, &gamma_texture);
+    }
+
+    invalidate_cache();
+    set_scissor(std::nullopt);
+    set_blend(Blend::Opaque);
+
+    bind_texture(0, gamma_texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 0, 0, frame_size.width(), frame_size.height(), 0);
+
+    ShaderProgram const& program = device.get(gamma_program.get());
+    use_program(program);
+    glm::vec3 const exponent = 1.0f / glm::max(gamma, glm::vec3(0.01f));
+    glUniform3fv(program.get_uniform_location("u_exponent"), 1, glm::value_ptr(exponent));
+
+    if (vao) {
+      glBindVertexArray(vao);
+    }
+    bind_canvas_buffers();
+    Vertex const vertices[] = {
+      {.x = -1.0f, .y = -1.0f, .u = 0.0f, .v = 0.0f},
+      {.x = 1.0f, .y = -1.0f, .u = 1.0f, .v = 0.0f},
+      {.x = -1.0f, .y = 1.0f, .u = 0.0f, .v = 1.0f},
+      {.x = 1.0f, .y = 1.0f, .u = 1.0f, .v = 1.0f}
+    };
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STREAM_DRAW);
+    set_vertex_layout(0);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    WST_CHECK_GL("applying gamma");
+  }
 };
 
 Renderer::Renderer(Device& device) :
@@ -655,6 +733,7 @@ void
 Renderer::end_frame()
 {
   m_impl->bind_target({});
+  m_impl->apply_gamma();
 
   glUseProgram(0);
   glDisable(GL_SCISSOR_TEST);
@@ -674,6 +753,12 @@ geom::isize
 Renderer::get_frame_size() const
 {
   return m_impl->frame_size;
+}
+
+void
+Renderer::set_gamma(glm::vec3 const& gamma)
+{
+  m_impl->gamma = gamma;
 }
 
 void

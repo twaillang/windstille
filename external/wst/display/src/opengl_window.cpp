@@ -254,7 +254,7 @@ OpenGLWindow::set_vsync(bool vsync)
 void
 OpenGLWindow::set_gamma(float r, float g, float b)
 {
-  SDL_SetWindowBrightness(m_window, (r + g + b) / 3.0f);
+  m_renderer->set_gamma(glm::vec3(r, g, b));
 }
 
 Device&
