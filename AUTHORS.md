@@ -47,4 +47,5 @@ Sound
 * MentalSanityOff - land.wav (resampled to 44.1 kHz, trimmed and normalized)
 * Michel Baradari - pistol.wav (converted to mono, high-pass filtered, trimmed and normalized)
 * p0ss - menu_change.wav, menu_click.wav (trimmed and normalized)
+* qubodup - arena_rise.wav (band-limited, faded and normalized)
 * swuing - footstep-concrete.wav (source for step_boot_1.wav..step_boot_4.wav)

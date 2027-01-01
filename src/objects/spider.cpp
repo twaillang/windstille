@@ -19,6 +19,7 @@
 #include "display/scene_context.hpp"
 #include "engine/sector.hpp"
 #include "objects/doll.hpp"
+#include "objects/spider_arena.hpp"
 #include "particles/spark_drawer.hpp"
 #include "screen/game_session.hpp"
 #include "sprite2d/manager.hpp"
@@ -311,7 +312,13 @@ Spider::update(float delta)
   if (m_state == IDLE)
   {
     m_east = doll->get_pos().x >= pos.x;
-    if (active && std::abs(doll->get_pos().x - pos.x) < 360.0f)
+    SpiderArena const* const arena = SpiderArena::current();
+    if (arena && !arena->is_ready())
+    {
+      return;
+    }
+    float const trigger_dist = arena ? 850.0f : 360.0f;
+    if (active && std::abs(doll->get_pos().x - pos.x) < trigger_dist)
     {
       m_state = PACE;
       m_state_time = 0.0f;
@@ -340,7 +347,7 @@ Spider::update(float delta)
       m_rear_amount = std::max(0.0f, m_rear_amount - delta * 3.0f);
       m_east = doll->get_pos().x >= pos.x;
 
-      float const speed = enraged ? 155.0f : 85.0f;
+      float const speed = enraged ? 205.0f : 115.0f;
       pos.x += m_move_dir * speed * delta;
       if (pos.x <= m_min_x)
       {
@@ -424,7 +431,7 @@ Spider::update(float delta)
 
     case LUNGE:
     {
-      pos.x = std::clamp(pos.x + m_move_dir * 270.0f * delta, m_min_x, m_max_x);
+      pos.x = std::clamp(pos.x + m_move_dir * 340.0f * delta, m_min_x, m_max_x);
       if (m_state_time >= 0.55f)
       {
         m_state = REAR;

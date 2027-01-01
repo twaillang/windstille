@@ -35,6 +35,7 @@
 #include "objects/scriptable_object.hpp"
 #include "objects/shockwave.hpp"
 #include "objects/spider.hpp"
+#include "objects/spider_arena.hpp"
 #include "objects/spider_mine.hpp"
 #include "objects/swarm.hpp"
 #include "objects/test_object.hpp"
@@ -77,6 +78,10 @@ ObjectFactory::create(ReaderObject const& reader_obj)
   else if(reader_obj.get_name() == "spider")
   {
     return GameObjectHandle(new Spider(reader_obj.get_mapping()));
+  }
+  else if(reader_obj.get_name() == "spider-arena")
+  {
+    return GameObjectHandle(new SpiderArena(reader_obj.get_mapping()));
   }
   else if(reader_obj.get_name() == "spider-mine")
   {

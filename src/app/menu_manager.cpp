@@ -409,6 +409,7 @@ MenuManager::display_credits()
                  "  MentalSanityOff\n"
                  "  Michel Baradari\n"
                  "  p0ss\n"
+                 "  qubodup\n"
                  "  swuing\n"
                  "\n"
                  "License\n"

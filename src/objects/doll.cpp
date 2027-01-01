@@ -43,6 +43,7 @@
 #include "navigation/edge_position.hpp"
 #include "navigation/navigation_graph.hpp"
 #include "navigation/node.hpp"
+#include "objects/spider_arena.hpp"
 #include "screen/game_session.hpp"
 #include <wstdisplay/canvas.hpp>
 #include <wstdisplay/draw_params.hpp>
@@ -56,13 +57,15 @@ namespace {
 
 float const SHOULDER_HEIGHT = 175.0f;
 float const MUZZLE_DISTANCE = 36.0f;
+float const JUMP_VELOCITY = -830.0f;
+float const JUMP_GRAVITY = 1550.0f;
 int const MAX_ENERGY = 16;
 
 }
 
 Doll::Doll() :
   m_sprite(),
-  m_velocity(),
+  m_velocity(0.0f, 500.0f),
   m_pos(200, 600),
   m_last_pos(m_pos),
   m_edge_position(),
@@ -88,6 +91,49 @@ Doll::set_pos(glm::vec2 const& pos)
 {
   m_pos = pos;
   m_last_pos = pos;
+}
+
+void
+Doll::reattach_navgraph(glm::vec2 const& pos)
+{
+  m_edge_position.reset();
+  m_pos = pos;
+  m_last_pos = pos;
+  m_velocity = glm::vec2(0.0f, 0.0f);
+
+  std::vector<EdgePosition> const intersections =
+    Sector::current()->get_navigation_graph().find_intersections(
+      geom::fline(pos + glm::vec2(0.0f, -24.0f), pos + glm::vec2(0.0f, 40.0f)));
+  if (!intersections.empty())
+  {
+    m_edge_position.reset(new EdgePosition(intersections.front()));
+    m_pos = m_edge_position->get_pos();
+    m_last_pos = m_pos;
+    set_state_standing();
+  }
+  else
+  {
+    set_state_falling();
+  }
+}
+
+bool
+Doll::has_floor_below(float margin) const
+{
+  std::vector<EdgePosition> const hits =
+    Sector::current()->get_navigation_graph().find_intersections(
+      geom::fline(m_pos + glm::vec2(0.0f, margin), m_pos + glm::vec2(0.0f, 560.0f)));
+  return !hits.empty();
+}
+
+void
+Doll::drop_through_platform()
+{
+  m_edge_position.reset();
+  m_pos.y += 12.0f;
+  m_last_pos = m_pos;
+  m_velocity = glm::vec2(0.0f, 90.0f);
+  set_state_falling();
 }
 
 void
@@ -168,13 +214,18 @@ Doll::update(wstinput::Controller const& controller, float delta)
 
   if (m_glue_time > 0.0f)
   {
-    if (m_state != kAiming && m_state != kFalling)
+    if (!m_edge_position)
+    {
+      if (m_state != kFalling)
+      {
+        m_velocity.x = 0.0f;
+        set_state_falling();
+      }
+      update_falling(controller, delta);
+    }
+    else if (m_state != kAiming)
     {
       set_state_standing();
-    }
-    if (m_state == kFalling)
-    {
-      update_falling(controller, delta);
     }
     if (m_state != kAiming)
     {
@@ -277,11 +328,19 @@ Doll::set_glued(float seconds)
 void
 Doll::set_state_jump_up()
 {
+  set_state_jump_up(0.0f);
+}
+
+void
+Doll::set_state_jump_up(float vx)
+{
   if (m_state != kJumpUp)
   {
     m_state = kJumpUp;
+    m_edge_position.reset();
+    m_velocity = glm::vec2(vx, JUMP_VELOCITY);
     m_sprite.set_action("JumpUp");
-    m_sprite.set_next_action("Stand");
+    m_sprite.set_next_action("JumpUp");
     g_app.sound().play_jump();
   }
 }
@@ -398,19 +457,42 @@ Doll::update_falling(wstinput::Controller const& controller, float delta)
 {
   m_fall_time += delta;
 
-  glm::vec2 stick(controller.get_axis_state(X_AXIS) * delta * 200.0f,
-                 controller.get_axis_state(Y_AXIS) * delta * 200.0f);
+  float const axis_x = controller.get_axis_state(X_AXIS);
+  float const air_speed = controller.get_button_state(RUN_BUTTON) ? 400.0f : 240.0f;
+  if (std::abs(axis_x) > 0.1f)
+  {
+    m_velocity.x = axis_x * air_speed;
+    m_sprite.set_rot(axis_x > 0.0f);
+  }
+  else
+  {
+    m_velocity.x *= std::max(0.0f, 1.0f - delta * 4.0f);
+  }
 
-  m_pos += stick;
-  m_pos.y += 1000.0f * delta;
+  m_velocity.y = std::min(1000.0f, m_velocity.y + JUMP_GRAVITY * delta);
+  m_pos += m_velocity * delta;
+
+  if (SpiderArena const* const arena = SpiderArena::current(); arena && arena->is_ready())
+  {
+    m_pos.x = std::clamp(m_pos.x, arena->get_floor_min_x(), arena->get_floor_max_x());
+  }
 
   std::vector<EdgePosition> const& intersections =
     Sector::current()->get_navigation_graph().find_intersections(geom::fline(m_last_pos, m_pos));
 
   if (!intersections.empty())
   {
-    std::cout << "Attaching to navgraph" << std::endl;
-    m_edge_position.reset(new EdgePosition(intersections.front()));
+    EdgePosition best = intersections.front();
+    for (EdgePosition const& ep : intersections)
+    {
+      if (ep.get_pos().y < best.get_pos().y)
+      {
+        best = ep;
+      }
+    }
+    m_edge_position.reset(new EdgePosition(best));
+    m_pos = m_edge_position->get_pos();
+    m_velocity = glm::vec2(0.0f, 0.0f);
     if (m_fall_time > 0.15f)
     {
       g_app.sound().play_land();
@@ -454,8 +536,14 @@ Doll::update_standing(wstinput::Controller const& controller, float /*delta*/)
   }
   else if (controller.button_was_pressed(JUMP_BUTTON))
   {
-    std::cout << "Jump Up" << std::endl;
-    set_state_jump_up();
+    if (controller.get_axis_state(Y_AXIS) > 0.5f && has_floor_below(12.0f))
+    {
+      drop_through_platform();
+    }
+    else
+    {
+      set_state_jump_up(0.0f);
+    }
   }
   else if (controller.get_axis_state(X_AXIS) > 0 ||
            controller.get_axis_state(X_AXIS) < 0)
@@ -477,6 +565,19 @@ Doll::update_walking(wstinput::Controller const& controller, float delta)
   glm::vec2 stick(controller.get_axis_state(X_AXIS) * delta * 200.0f,
                  controller.get_axis_state(Y_AXIS) * delta * 200.0f);
   walk(stick);
+
+  if (controller.button_was_pressed(JUMP_BUTTON))
+  {
+    if (controller.get_axis_state(Y_AXIS) > 0.5f && has_floor_below(12.0f))
+    {
+      drop_through_platform();
+    }
+    else
+    {
+      set_state_jump_up(controller.get_axis_state(X_AXIS) * 220.0f);
+    }
+    return;
+  }
 
   if (controller.get_axis_state(Y_AXIS) > 0)
   {
@@ -503,6 +604,19 @@ Doll::update_running(wstinput::Controller const& controller, float delta)
 
   walk(stick * 2.5f);
 
+  if (controller.button_was_pressed(JUMP_BUTTON))
+  {
+    if (controller.get_axis_state(Y_AXIS) > 0.5f && has_floor_below(12.0f))
+    {
+      drop_through_platform();
+    }
+    else
+    {
+      set_state_jump_up(controller.get_axis_state(X_AXIS) * 440.0f);
+    }
+    return;
+  }
+
   if (controller.get_axis_state(Y_AXIS) > 0)
   {
     set_state_rolling();
@@ -523,6 +637,11 @@ Doll::update_running(wstinput::Controller const& controller, float delta)
 void
 Doll::update_ducking(wstinput::Controller const& controller, float /*delta*/)
 {
+  if (controller.button_was_pressed(JUMP_BUTTON) && has_floor_below(12.0f))
+  {
+    drop_through_platform();
+    return;
+  }
   if (controller.get_axis_state(Y_AXIS) < 0)
   {
     set_state_standing();
@@ -542,12 +661,64 @@ Doll::update_ducking(wstinput::Controller const& controller, float /*delta*/)
 }
 
 void
-Doll::update_jump_up(wstinput::Controller const& controller, float /*delta*/)
+Doll::update_jump_up(wstinput::Controller const& controller, float delta)
 {
-  if (m_sprite.switched_actions())
+  float const axis_x = controller.get_axis_state(X_AXIS);
+  float const air_speed = controller.get_button_state(RUN_BUTTON) ? 440.0f : 260.0f;
+  if (std::abs(axis_x) > 0.1f)
   {
-    g_app.sound().play_land();
-    set_state_standing();
+    m_velocity.x = axis_x * air_speed;
+    m_sprite.set_rot(axis_x > 0.0f);
+  }
+  else
+  {
+    m_velocity.x *= std::max(0.0f, 1.0f - delta * 2.5f);
+  }
+
+  m_velocity.y = std::min(1000.0f, m_velocity.y + JUMP_GRAVITY * delta);
+  m_pos += m_velocity * delta;
+
+  if (SpiderArena const* const arena = SpiderArena::current(); arena && arena->is_ready())
+  {
+    m_pos.x = std::clamp(m_pos.x, arena->get_floor_min_x(), arena->get_floor_max_x());
+  }
+
+  if (m_velocity.y > 0.0f)
+  {
+    std::vector<EdgePosition> const intersections =
+      Sector::current()->get_navigation_graph().find_intersections(geom::fline(m_last_pos, m_pos));
+
+    if (!intersections.empty())
+    {
+      EdgePosition best = intersections.front();
+      for (EdgePosition const& ep : intersections)
+      {
+        if (ep.get_pos().y < best.get_pos().y)
+        {
+          best = ep;
+        }
+      }
+      m_edge_position.reset(new EdgePosition(best));
+      m_pos = m_edge_position->get_pos();
+      m_velocity = glm::vec2(0.0f, 0.0f);
+      g_app.sound().play_land();
+
+      if (std::abs(axis_x) > 0.1f)
+      {
+        if (controller.get_button_state(RUN_BUTTON))
+        {
+          set_state_running();
+        }
+        else
+        {
+          set_state_walking();
+        }
+      }
+      else
+      {
+        set_state_standing();
+      }
+    }
   }
 }
 
@@ -594,14 +765,17 @@ Doll::walk(glm::vec2 const& adv_)
 
       if (!next_edge.edge)
       {
-        /*
-          std::cout << "Dead End" << std::endl;
+        if (has_floor_below(12.0f))
+        {
+          m_pos = m_edge_position->get_pos();
+          m_pos.x += (adv_.x > 0.0f) ? 8.0f : -8.0f;
+          m_pos.y += 6.0f;
+          m_last_pos = m_pos;
           m_edge_position.reset();
-
-          // FIXME: Voodoo to fix connection/deadend cicles
-          player += stick;
-          old_player = player;
-        */
+          m_velocity = glm::vec2((adv_.x > 0.0f) ? 180.0f : -180.0f, 0.0f);
+          set_state_falling();
+          return;
+        }
       }
       else
       {

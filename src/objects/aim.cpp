@@ -21,8 +21,8 @@ namespace {
 
 float const MIN_ELEVATION = glm::radians(-50.0f);
 float const MAX_ELEVATION = glm::radians(70.0f);
-float const TARGET_ANGLE = glm::radians(35.0f);
-float const TARGET_DISTANCE = 900.0f;
+float const TARGET_ANGLE = glm::radians(48.0f);
+float const TARGET_DISTANCE = 1200.0f;
 float const HOLD_TIME = 0.25f;
 
 }

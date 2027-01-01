@@ -3,7 +3,17 @@
 
 function run()
 {
-  camera_set_pos(1030, 330);
+  if (is_objective_given("Kill spider"))
+  {
+    spawn_object("spider-arena", { name="arena", floor_y=538, instant=true });
+    camera_set_active(false);
+    camera_set_pos(700, 355);
+    camera_set_zoom(0.68);
+  }
+  else
+  {
+    camera_set_pos(1030, 330);
+  }
 }
 
 function meet_spider()
@@ -14,16 +24,17 @@ function meet_spider()
     cutscene_begin();
 
     camera_continue_path();
-    camera_add_point(600, 440, 1.5);
+    camera_add_point(620, 445, 1.15);
     camera_end_path();
     wait_for_camera();
-    wait(0.8);
+
+    spawn_object("spider-arena", { name="arena", floor_y=538, instant=false });
 
     camera_continue_path();
-    camera_add_point(720, 440, 1.0);
+    camera_add_point(700, 355, 0.68);
     camera_end_path();
     wait_for_camera();
-    camera_set_active(true);
+    wait(1.0);
 
     cutscene_end();
   }

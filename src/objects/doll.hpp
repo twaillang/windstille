@@ -84,6 +84,7 @@ public:
 
   glm::vec2 get_pos() const { return m_pos; }
   void set_pos(glm::vec2 const& pos);
+  void reattach_navgraph(glm::vec2 const& pos);
   void set_armed(bool armed) { m_aim.set_enabled(armed); }
   int get_energy() const { return m_energy; }
   int get_max_energy() const;
@@ -104,6 +105,9 @@ private:
   void set_state_running();
   void set_state_ducking();
   void set_state_jump_up();
+  void set_state_jump_up(float vx);
+  bool has_floor_below(float margin) const;
+  void drop_through_platform();
   void set_state_rolling();
   void set_state_listing();
   void set_state_swinging();
