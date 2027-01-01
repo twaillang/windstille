@@ -32,15 +32,17 @@
   (glow "images/light3.png") (glow-color 1.0 0.72 0.38 0.5)
   (dark 0.289 0.323 0.425) (fade 0.25))
 
- (signs
-  (x 20) (padding 12 8)
-  (color 0.169 0.184 0.227) (text-color 0.84 0.87 0.93)
-  (selected-color 1.0 0.824 0.247) (selected-text-color 0.09 0.09 0.11)
-  (selected-angle -3) (selected-scale 1.08))
+ (labels
+  (font "fonts/Vera.ttf") (x 0.07)
+  (color 0.74 0.77 0.82) (selected-color 1.0 1.0 1.0)
+  (glow 0.1) (shadow 0.13)
+  (fade-time 0.15) (fade-margin 4)
+  (fade-pos 0 0.035 0.06 0.12 0.22 0.31 0.45 0.60 0.75 1)
+  (fade-alpha 0.93 0.85 0.70 0.47 0.36 0.24 0.18 0.10 0.07 0))
 
  (rooms
   (room
-   (name "story") (label "Story Mode") (font-size 34) (floor 0)
+   (name "story") (label "Story Mode") (font-size 38) (floor 0)
    (left
     (wall "images/objects/bluewall.png") (wall-size 150 128)
     (props
@@ -56,7 +58,7 @@
      (prop (image "images/objects/elevatordoor.png") (height 120) (pos 330 0))
      (prop (image "images/objects/box.png") (height 44) (pos 460 0)))))
   (room
-   (name "scenario") (label "Select Scenario") (font-size 21) (floor 1)
+   (name "scenario") (label "Select Scenario") (font-size 24) (floor 1)
    (left
     (wall "images/decal/wall3.png") (wall-size 43 128) (wall-brightness 0.8)
     (props
@@ -64,7 +66,7 @@
      (prop (image "images/decal/board.png") (height 100) (pos 330 14))
      (prop (image "images/decal/cabinet2.png") (height 76) (pos 452 0)))))
   (room
-   (name "options") (label "Options") (font-size 21) (floor 1)
+   (name "options") (label "Options") (font-size 24) (floor 1)
    (right
     (wall "images/decal/tunnelplate.png") (wall-size 128 128) (wall-brightness 1.7)
     (props
@@ -74,7 +76,7 @@
      (prop (image "images/decal/ventilation2.png") (height 60) (pos 400 50))
      (prop (image "images/decal/steelbox.png") (height 56) (pos 420 0)))))
   (room
-   (name "credits") (label "Credits") (font-size 21) (floor 2)
+   (name "credits") (label "Credits") (font-size 24) (floor 2)
    (left
     (wall "images/decal/bar_background.png") (wall-size 96 128) (wall-brightness 0.8)
     (props
@@ -85,7 +87,7 @@
      (prop (image "images/decal/bar_lamp.png") (height 62) (pos 410 66) (motion "sway"))
      (prop (image "images/objects/bar.png") (height 62) (pos 360 0)))))
   (room
-   (name "help") (label "Help") (font-size 21) (floor 2)
+   (name "help") (label "Help") (font-size 24) (floor 2)
    (right
     (wall "images/decal/walltiles.png") (wall-size 96 96) (wall-brightness 0.62)
     (props
@@ -94,7 +96,7 @@
      (prop (image "images/objects/plant.png") (height 74) (pos 390 0))
      (prop (image "images/decal/sink.png") (height 46) (pos 430 30)))))
   (room
-   (name "tests") (label "Test Screens") (font-size 21) (floor 3)
+   (name "tests") (label "Test Screens") (font-size 24) (floor 3)
    (left
     (wall "images/decal/container_background.png") (wall-size 128 128) (wall-brightness 0.95)
     (props
@@ -104,7 +106,7 @@
      (prop (image "images/objects/box.png") (height 50) (pos 484 0))
      (prop (image "images/objects/box.png") (height 50) (pos 478 50)))))
   (room
-   (name "quit") (label "Quit") (font-size 21) (floor 3)
+   (name "quit") (label "Quit") (font-size 24) (floor 3)
    (right
     (wall "images/decal/citywall.png") (wall-size 200 200) (wall-brightness 0.9)
     (props

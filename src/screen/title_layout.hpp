@@ -57,7 +57,7 @@ private:
   void read_backdrop(ReaderMapping const& reader);
   void read_elevator(ReaderMapping const& reader);
   void read_floors(ReaderMapping const& reader);
-  void read_signs(ReaderMapping const& reader);
+  void read_labels(ReaderMapping const& reader);
   void read_rooms(ReaderMapping const& reader);
 
 public:
@@ -121,14 +121,16 @@ public:
   surf::Color dark = {};
   float fade = {};
 
-  float sign_x = {};
-  glm::vec2 sign_padding = {};
-  surf::Color sign_color = {};
-  surf::Color sign_text_color = {};
-  surf::Color sign_selected_color = {};
-  surf::Color sign_selected_text_color = {};
-  float sign_selected_angle = {};
-  float sign_selected_scale = {};
+  std::string label_font = {};
+  float label_x = {};
+  surf::Color label_color = {};
+  surf::Color label_selected_color = {};
+  float label_glow = {};
+  float label_shadow = {};
+  float label_fade_time = {};
+  float label_fade_margin = {};
+  std::vector<float> label_fade_pos = {};
+  std::vector<float> label_fade_alpha = {};
 
   std::vector<Room> rooms = {};
 };

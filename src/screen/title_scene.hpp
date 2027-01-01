@@ -6,6 +6,7 @@
 
 #include <map>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include <wstdisplay/handle.hpp>
@@ -63,10 +64,10 @@ private:
                  surf::Color const& color, float motion) const;
   void draw_side(wstdisplay::Canvas& canvas, Side const& side, geom::frect const& rect, bool right, float light) const;
   void draw_elevator(wstdisplay::Canvas& canvas) const;
-  void draw_sign(wstdisplay::Canvas& canvas, Room const& room, float light);
+  void draw_label(wstdisplay::Canvas& canvas, Room const& room, float light);
   void draw_copyright(wstdisplay::Canvas& canvas);
 
-  wstdisplay::Font const& get_font(int pixels);
+  wstdisplay::Font const& get_font(std::string const& filename, int pixels, int border = 0);
   void unload_fonts();
 
 private:
@@ -76,7 +77,7 @@ private:
   float m_density;
   glm::vec2 m_offset;
   geom::frect m_visible;
-  std::map<int, wstdisplay::FontId> m_fonts;
+  std::map<std::tuple<std::string, int, int>, wstdisplay::FontId> m_fonts;
 
   float m_time;
   int m_selected;

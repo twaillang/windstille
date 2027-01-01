@@ -110,7 +110,7 @@ TitleLayout::TitleLayout(Pathname const& filename)
     read_backdrop(reader);
     read_elevator(read_section(reader, "elevator"));
     read_floors(read_section(reader, "floors"));
-    read_signs(read_section(reader, "signs"));
+    read_labels(read_section(reader, "labels"));
     read_rooms(reader);
   }
 }
@@ -199,16 +199,22 @@ TitleLayout::read_floors(ReaderMapping const& reader)
 }
 
 void
-TitleLayout::read_signs(ReaderMapping const& reader)
+TitleLayout::read_labels(ReaderMapping const& reader)
 {
-  reader.must_read("x", sign_x);
-  reader.must_read("padding", sign_padding);
-  reader.must_read("color", sign_color);
-  reader.must_read("text-color", sign_text_color);
-  reader.must_read("selected-color", sign_selected_color);
-  reader.must_read("selected-text-color", sign_selected_text_color);
-  reader.must_read("selected-angle", sign_selected_angle);
-  reader.must_read("selected-scale", sign_selected_scale);
+  reader.must_read("font", label_font);
+  reader.must_read("x", label_x);
+  reader.must_read("color", label_color);
+  reader.must_read("selected-color", label_selected_color);
+  reader.must_read("glow", label_glow);
+  reader.must_read("shadow", label_shadow);
+  reader.must_read("fade-time", label_fade_time);
+  reader.must_read("fade-margin", label_fade_margin);
+  reader.must_read("fade-pos", label_fade_pos);
+  reader.must_read("fade-alpha", label_fade_alpha);
+  if (label_fade_pos.empty() || label_fade_pos.size() != label_fade_alpha.size())
+  {
+    throw std::runtime_error("the fade of the labels needs as many positions as alpha values");
+  }
 }
 
 void

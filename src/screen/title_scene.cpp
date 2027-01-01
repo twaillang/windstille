@@ -29,6 +29,18 @@ surf::Color mix(surf::Color const& lhs, surf::Color const& rhs, float t)
                      lhs.a + (rhs.a - lhs.a) * t);
 }
 
+std::string to_upper(std::string text)
+{
+  for (char& c : text)
+  {
+    if (c >= 'a' && c <= 'z')
+    {
+      c = static_cast<char>(c - 'a' + 'A');
+    }
+  }
+  return text;
+}
+
 }
 
 TitleScene::TitleScene() :
@@ -76,12 +88,14 @@ TitleScene::update_view()
 }
 
 wstdisplay::Font const&
-TitleScene::get_font(int pixels)
+TitleScene::get_font(std::string const& filename, int pixels, int border)
 {
-  auto it = m_fonts.find(pixels);
+  auto it = m_fonts.find({filename, pixels, border});
   if (it == m_fonts.end())
   {
-    it = m_fonts.emplace(pixels, g_app.fonts().get_manager().load(Pathname("fonts/Vera.ttf").get_sys_path(), pixels)).first;
+    wstdisplay::FontId const font = g_app.fonts().get_manager().load(Pathname(filename).get_sys_path(), pixels,
+                                                                     wstdisplay::FontEffect{.border = border, .outline = false});
+    it = m_fonts.emplace(std::tuple(filename, pixels, border), font).first;
   }
   return g_app.fonts().get_manager().get(it->second);
 }
@@ -89,7 +103,7 @@ TitleScene::get_font(int pixels)
 void
 TitleScene::unload_fonts()
 {
-  for (auto const& [pixels, font] : m_fonts)
+  for (auto const& [key, font] : m_fonts)
   {
     g_app.fonts().get_manager().unload(font);
   }
@@ -262,7 +276,7 @@ TitleScene::draw(wstdisplay::Canvas& canvas)
 
     for (int i = 0; i < static_cast<int>(m_layout.rooms.size()); ++i)
     {
-      draw_sign(canvas, m_layout.rooms[i], m_lights[i]);
+      draw_label(canvas, m_layout.rooms[i], m_lights[i]);
     }
   }
 
@@ -459,30 +473,48 @@ TitleScene::draw_elevator(wstdisplay::Canvas& canvas) const
 }
 
 void
-TitleScene::draw_sign(wstdisplay::Canvas& canvas, Room const& room, float light)
+TitleScene::draw_label(wstdisplay::Canvas& canvas, Room const& room, float light)
 {
-  float const font_scale = m_scale * m_density;
-  wstdisplay::Font const& font = get_font(std::max(static_cast<int>(std::round(static_cast<float>(room.font_size) * font_scale)), 1));
-  float const text_width = font.get_width(room.label) / font_scale;
-  float const height = static_cast<float>(room.font_size);
   geom::frect const rect = get_floor_rect(room.floor, !room.left);
+  float const post = room.left ? m_layout.post_width : 0.0f;
+  float const margin = m_layout.label_fade_margin;
+  geom::frect const area(rect.left() + post + margin, rect.top() + margin,
+                         rect.right() - m_layout.post_width + post - margin, rect.bottom() - margin);
+
+  float const fade = std::min(light * m_layout.fade / m_layout.label_fade_time, 1.0f);
+  if (fade > 0.0f)
+  {
+    for (size_t i = 1; i < m_layout.label_fade_pos.size(); ++i)
+    {
+      canvas.fill_horizontal_gradient(geom::frect(area.left() + area.width() * m_layout.label_fade_pos[i - 1], area.top(),
+                                                  area.left() + area.width() * m_layout.label_fade_pos[i], area.bottom()),
+                                      surf::Color(1.0f, 1.0f, 1.0f, m_layout.label_fade_alpha[i - 1] * fade),
+                                      surf::Color(1.0f, 1.0f, 1.0f, m_layout.label_fade_alpha[i] * fade));
+    }
+  }
+
+  float const font_scale = m_scale * m_density;
+  int const pixels = std::max(static_cast<int>(std::round(static_cast<float>(room.font_size) * font_scale)), 1);
+  std::string const text = to_upper(room.label);
 
   wstdisplay::Canvas::Scope const scope(canvas);
-  canvas.translate(rect.left() + m_layout.sign_x + m_layout.sign_padding.x + text_width / 2.0f,
-                   rect.top() + rect.height() / 2.0f);
-  canvas.rotate(m_layout.sign_selected_angle * light);
-  float const scale = glm::mix(1.0f, m_layout.sign_selected_scale, light);
-  canvas.scale(scale, scale);
-
-  geom::frect const board(-text_width / 2.0f - m_layout.sign_padding.x, -height / 2.0f - m_layout.sign_padding.y,
-                          text_width / 2.0f + m_layout.sign_padding.x, height / 2.0f + m_layout.sign_padding.y);
-  canvas.fill_rounded_rect(geom::frect(board.left() + 2.0f, board.top() + 3.0f, board.right() + 2.0f, board.bottom() + 3.0f),
-                           4.0f, surf::Color(0.0f, 0.0f, 0.0f, 0.5f));
-  canvas.fill_rounded_rect(board, 4.0f, mix(m_layout.sign_color, m_layout.sign_selected_color, light));
-
+  canvas.translate(area.left() + area.width() * m_layout.label_x, rect.top() + rect.height() / 2.0f);
   canvas.scale(1.0f / font_scale, 1.0f / font_scale);
-  canvas.draw_text(font, geom::fpoint(0.0f, font.get_height() * 0.36f), room.label,
-                   mix(m_layout.sign_text_color, m_layout.sign_selected_text_color, light), wstdisplay::TextAlign::Center);
+  geom::fpoint const pos(0.0f, static_cast<float>(pixels) * 0.36f);
+  auto const draw_soft = [&](float size, int steps, surf::Color const& color) {
+    for (int i = 1; i <= steps; ++i)
+    {
+      int const border = std::max(static_cast<int>(std::round(size * font_scale * static_cast<float>(i) / static_cast<float>(steps))), 1);
+      canvas.draw_text(get_font(m_layout.label_font, pixels, border), pos, text, color);
+    }
+  };
+
+  draw_soft(9.0f, 6, surf::Color(0.0f, 0.0f, 0.0f, m_layout.label_shadow));
+  if (fade > 0.0f)
+  {
+    draw_soft(3.0f, 3, surf::Color(1.0f, 1.0f, 1.0f, m_layout.label_glow * fade));
+  }
+  canvas.draw_text(get_font(m_layout.label_font, pixels), pos, text, mix(m_layout.label_color, m_layout.label_selected_color, fade));
 }
 
 void
@@ -490,7 +522,7 @@ TitleScene::draw_copyright(wstdisplay::Canvas& canvas)
 {
   geom::fsize const window(g_app.window().get_size());
   float const size = std::max(12.0f * m_scale, 9.0f);
-  wstdisplay::Font const& font = get_font(static_cast<int>(std::round(size * m_density)));
+  wstdisplay::Font const& font = get_font("fonts/Vera.ttf", static_cast<int>(std::round(size * m_density)));
 
   wstdisplay::Canvas::Scope const scope(canvas);
   canvas.translate(window.width() / 2.0f, window.height() - size * 0.45f);
