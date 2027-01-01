@@ -51,6 +51,11 @@ void set_sector(std::string const& filename)
   windstille::GameSession::current()->change_sector(windstille::Pathname(filename));
 }
 
+void quit_session()
+{
+  GameSession::current()->quit();
+}
+
 void play_music(std::string const& musicfile)
 {
   g_app.sound().play_music(windstille::Pathname(musicfile, windstille::Pathname::kDataPath));

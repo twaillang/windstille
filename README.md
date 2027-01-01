@@ -227,7 +227,8 @@ reached by their name:
 
 `set_sector("sectors/bar.wst")` fades out and goes on with another
 level, named relative to the data directory. This ends all scripts of
-the old level.
+the old level. `quit_session()` fades out and returns to the title
+screen.
 
 When the script is missing or fails, the game prints an error and the
 level starts without it.

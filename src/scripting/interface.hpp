@@ -51,6 +51,8 @@ namespace Scripting {
 
 void set_sector(std::string const& filename);
 
+void quit_session();
+
 void play_music(std::string const& musicfile);
 
 void stop_music(bool fade);

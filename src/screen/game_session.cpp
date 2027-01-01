@@ -273,7 +273,7 @@ GameSessionImpl::update_game(float delta)
             break;
 
           case QUIT_ACTION:
-            g_app.screen().quit();
+            g_app.screen().pop_screen();
             break;
 
           default:
