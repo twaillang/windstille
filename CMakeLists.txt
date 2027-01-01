@@ -394,6 +394,8 @@ if(NOT EMSCRIPTEN AND NOT WINDSTILLE_EMSCRIPTEN AND NOT CMAKE_CROSSCOMPILING)
     data/*.scm
     data/controller/*.scm
     data/scripts/*.nut
+    data/shader/*.vert
+    data/shader/*.frag
     data/sounds/*.wav
     data/sounds/*.ogg
     data/fonts/*.ttf

@@ -22,6 +22,7 @@ private:
   glm::vec2 m_direction;
   int m_damage;
   float m_time;
+  float m_age;
   bool m_hit;
   Sprite m_light;
   ParticleSystem m_sparks;

@@ -35,6 +35,7 @@ App::App() :
   m_surface_manager(nullptr),
   m_sprite_manager(nullptr),
   m_sprite3d_manager(nullptr),
+  m_bullet_effect(nullptr),
   m_fonts(nullptr),
   m_style(nullptr),
   m_screen_manager(nullptr)
@@ -95,6 +96,13 @@ App::sprite3d() const
 {
   assert(m_sprite3d_manager != nullptr);
   return *m_sprite3d_manager;
+}
+
+BulletEffect&
+App::bullet_effect() const
+{
+  assert(m_bullet_effect != nullptr);
+  return *m_bullet_effect;
 }
 
 Fonts&

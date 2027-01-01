@@ -9,6 +9,7 @@
 #include <wstdisplay/canvas.hpp>
 
 #include "app/app.hpp"
+#include "display/bullet_effect.hpp"
 #include "display/scene_context.hpp"
 #include "engine/entity.hpp"
 #include "engine/sector.hpp"
@@ -22,9 +23,10 @@ namespace windstille {
 namespace {
 
 float const SPEED = 1800.0f;
-float const LENGTH = 70.0f;
+float const LENGTH = 92.0f;
 float const LIFE_TIME = 0.8f;
 float const SPARK_TIME = 0.25f;
+float const MUZZLE_TIME = 0.075f;
 
 }
 
@@ -34,6 +36,7 @@ Shot::Shot(glm::vec2 const& pos, glm::vec2 const& direction, int damage) :
   m_direction(direction),
   m_damage(damage),
   m_time(0.0f),
+  m_age(0.0f),
   m_hit(false),
   m_light(g_app.sprite().create(Pathname("images/laserpointer_light.sprite"))),
   m_sparks()
@@ -53,21 +56,28 @@ Shot::Shot(glm::vec2 const& pos, glm::vec2 const& direction, int damage) :
 void
 Shot::draw(SceneContext& sc)
 {
+  if (m_age < MUZZLE_TIME)
+  {
+    float const progress = m_age / MUZZLE_TIME;
+    g_app.bullet_effect().draw_muzzle_flash(sc.highlight(), m_start, m_direction, progress);
+    m_light.set_scale(1.8f * (1.0f - progress * 0.5f));
+    m_light.set_alpha(1.0f - progress);
+    m_light.draw(sc.light(), m_start + m_direction * 12.0f, 0.0f);
+    m_light.set_scale(1.0f);
+    m_light.set_alpha(1.0f);
+  }
+
   m_light.draw(sc.light(), m_pos, 0.0f);
-  m_light.draw(sc.highlight(), m_pos, 200.0f);
 
   if (m_hit)
   {
+    m_light.draw(sc.highlight(), m_pos, 200.0f);
     m_sparks.draw(sc);
   }
   else
   {
-    wstdisplay::Canvas& canvas = sc.highlight();
-    wstdisplay::Canvas::Scope scope(canvas);
-    canvas.set_z(200.0f);
-    canvas.set_blend(wstdisplay::Blend::Add);
     glm::vec2 const tail = m_pos - m_direction * std::min(LENGTH, glm::length(m_pos - m_start));
-    canvas.draw_line(geom::fpoint(tail), geom::fpoint(m_pos), surf::Color(1.0f, 0.8f, 0.4f), 3.0f);
+    g_app.bullet_effect().draw_tracer(sc.highlight(), tail, m_pos, m_age);
   }
 }
 
@@ -75,6 +85,7 @@ void
 Shot::update(float delta)
 {
   m_time += delta;
+  m_age += delta;
 
   if (m_hit)
   {

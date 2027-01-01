@@ -32,6 +32,7 @@ namespace sprite3d {
 class Manager;
 } // namespace sprite3d;
 
+class BulletEffect;
 class Fonts;
 class SoundManager;
 class SpriteManager;
@@ -52,6 +53,7 @@ public:
   wstdisplay::SurfaceManager& surface() const;
   SpriteManager& sprite() const;
   sprite3d::Manager& sprite3d() const;
+  BulletEffect& bullet_effect() const;
   Fonts& fonts() const;
   wstgui::Style& style() const;
   wstgui::ScreenManager& screen() const;
@@ -65,6 +67,7 @@ private:
   wstdisplay::SurfaceManager* m_surface_manager;
   SpriteManager* m_sprite_manager;
   sprite3d::Manager* m_sprite3d_manager;
+  BulletEffect* m_bullet_effect;
   Fonts* m_fonts;
   wstgui::Style* m_style;
   wstgui::ScreenManager* m_screen_manager;

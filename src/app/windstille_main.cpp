@@ -47,6 +47,7 @@
 #include "app/controller_def.hpp"
 #include "app/recording.hpp"
 #include "app/windstille_main.hpp"
+#include "display/bullet_effect.hpp"
 #include "engine/script_manager.hpp"
 #include "gui/panel_style.hpp"
 #include "hud/virtual_gamepad.hpp"
@@ -148,6 +149,9 @@ WindstilleMain::main(int argc, char** argv)
       wstdisplay::SurfaceManager    surface_manager(window->get_device());
       SpriteManager     sprite_manager(surface_manager);
       sprite3d::Manager sprite3d_manager;
+      BulletEffect      bullet_effect(window->get_device(),
+                                      Pathname("shader/bullet.vert"),
+                                      Pathname("shader/bullet.frag"));
       ScriptManager     script_manager;
       wstinput::ControllerDescription controller_description = get_windstille_controller_description();
       wstinput::InputManagerSDL   input_manager(controller_description);
@@ -171,6 +175,7 @@ WindstilleMain::main(int argc, char** argv)
       g_app.m_surface_manager = &surface_manager;
       g_app.m_sprite_manager = &sprite_manager;
       g_app.m_sprite3d_manager = &sprite3d_manager;
+      g_app.m_bullet_effect = &bullet_effect;
       g_app.m_window = window.get();
       g_app.m_device = &window->get_device();
       g_app.m_screen_manager = &screen_manager;
@@ -285,6 +290,7 @@ WindstilleMain::main(int argc, char** argv)
 
       config.save();
 
+      g_app.m_bullet_effect = nullptr;
       g_app.m_sound_manager = nullptr;
     }
   }
