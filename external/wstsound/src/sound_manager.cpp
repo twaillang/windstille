@@ -16,7 +16,6 @@
 **  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <assert.h>
 #include <filesystem>
 #include <iostream>
 #include <sstream>
@@ -83,14 +82,12 @@ SoundManager::load_file_into_buffer(std::unique_ptr<SoundFile> file)
 {
   std::vector<char> samples(file->get_size());
   size_t total_bytesread = 0;
-  while (true) {
-    size_t bytesread = file->read(samples.data() + total_bytesread, 1024 * 64);
+  while (total_bytesread < samples.size()) {
+    size_t bytesread = file->read(samples.data() + total_bytesread, samples.size() - total_bytesread);
     if (bytesread == 0) {
       break;
     }
     total_bytesread += bytesread;
-
-    assert(total_bytesread <= file->get_size());
   }
 
   return m_openal->create_buffer(file->get_format().get_openal_format(),
