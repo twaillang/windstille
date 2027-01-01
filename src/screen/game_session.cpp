@@ -125,6 +125,7 @@ public:
   void update_cutscene(float delta);
   void update_input(float delta);
   void update_controller(float delta, wstinput::Controller const& controller);
+  bool is_talking() const;
   void update_game(float delta);
   void update(float delta, wstinput::Controller const& controller);
 
@@ -291,6 +292,12 @@ GameSessionImpl::update_game(float delta)
   }
 }
 
+bool
+GameSessionImpl::is_talking() const
+{
+  return current_gui == &dialog_manager || current_gui == &conversation;
+}
+
 void
 GameSessionImpl::update_controller(float delta, wstinput::Controller const& controller)
 {
@@ -299,14 +306,14 @@ GameSessionImpl::update_controller(float delta, wstinput::Controller const& cont
   {
     if (current_gui == &pda)
       current_gui = nullptr;
-    else
+    else if (!is_talking())
       current_gui = &pda;
   }
   else if (controller.button_was_pressed(INVENTORY_BUTTON))
   {
     if (current_gui == &inventory)
       current_gui = nullptr;
-    else
+    else if (!is_talking())
       current_gui = &inventory;
   }
   else if (controller.button_was_pressed(ESCAPE_BUTTON) ||
@@ -316,12 +323,14 @@ GameSessionImpl::update_controller(float delta, wstinput::Controller const& cont
   }
   else
   {
-    if (!current_gui)
+    if (!current_gui || is_talking())
     {
+      wstinput::Controller const idle;
+      wstinput::Controller const& input = (is_talking() || cutscene_mode) ? idle : controller;
       if (Player::current())
-        Player::current()->update(controller, delta);
+        Player::current()->update(input, delta);
       else if (Doll::current())
-        Doll::current()->update(controller, delta);
+        Doll::current()->update(input, delta);
     }
   }
 
