@@ -24,7 +24,7 @@
 
 namespace windstille {
 
-Edge::Edge(Node* node1_, Node* node2_, Properties props_) :
+Edge::Edge(Node* node1_, Node* node2_, EdgeProperties props_) :
   node1(node1_),
   node2(node2_),
   properties(props_)

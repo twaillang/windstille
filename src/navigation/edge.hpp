@@ -35,10 +35,10 @@ private:
   Node* node1;
   Node* node2;
 
-  Properties properties;
+  EdgeProperties properties;
 
 public:
-  Edge(Node* node1_, Node* node2_, Properties props_ = 0);
+  Edge(Node* node1_, Node* node2_, EdgeProperties props_ = 0);
   ~Edge();
 
   /** Calculate the angle between two segments */
@@ -47,7 +47,7 @@ public:
   Node* get_node1() const { return node1; }
   Node* get_node2() const { return node2; }
 
-  Properties get_properties()  const { return properties; }
+  EdgeProperties get_properties()  const { return properties; }
 
   geom::fline get_line() const;
   glm::vec2 get_vector() const;
