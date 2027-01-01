@@ -22,8 +22,7 @@ GroupComponent::~GroupComponent()
 void
 GroupComponent::draw(wstdisplay::Canvas& canvas)
 {
-  canvas.fill_rounded_rect(m_geometry, 5.0f, surf::Color(0.0f, 0.0f, 0.0f, 0.7f));
-  canvas.draw_rounded_rect(m_geometry, 5.0f, surf::Color(1.0f, 1.0f, 1.0f, 0.5f));
+  get_style().draw_panel(canvas, m_geometry);
 
   if (!m_title.empty())
   {

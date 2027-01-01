@@ -11,6 +11,7 @@
 
 #include <wstgui/controller_def.hpp>
 #include <wstgui/menu_item.hpp>
+#include <wstgui/style.hpp>
 #include <wstgui/tab_component.hpp>
 
 namespace wstgui {
@@ -73,6 +74,8 @@ MenuComponent::draw(wstdisplay::Canvas& canvas)
 void
 MenuComponent::update(float delta, const Controller& controller)
 {
+  int const previous_item = m_current_item;
+
   for(size_t i = 0; i < m_items.size(); ++i)
   {
     m_items[i]->update(delta);
@@ -106,6 +109,7 @@ MenuComponent::update(float delta, const Controller& controller)
     {
       if (i->button.name == OK_BUTTON || i->button.name == ENTER_BUTTON)
       {
+        get_style().on_activate();
         m_items[m_current_item]->click();
       }
       else if (i->button.name == CANCEL_BUTTON ||
@@ -168,6 +172,11 @@ MenuComponent::update(float delta, const Controller& controller)
         adjust_scroll_offset();
       }
     }
+  }
+
+  if (m_current_item != previous_item)
+  {
+    get_style().on_select();
   }
 }
 
@@ -306,6 +315,7 @@ MenuComponent::on_pointer_press(glm::vec2 const& pos)
   if (item != -1)
   {
     m_current_item = item;
+    get_style().on_activate();
     if (m_items[item]->pointer_press(item_rect(item), pos.x))
     {
       m_drag = Drag::ITEM;

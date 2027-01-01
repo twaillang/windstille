@@ -27,7 +27,6 @@
 #include <wstdisplay/canvas.hpp>
 #include <wstdisplay/opengl_window.hpp>
 #include <wstdisplay/font/text_area.hpp>
-#include <wstgui/style.hpp>
 
 #include "app/app.hpp"
 #include "app/controller_def.hpp"
@@ -210,7 +209,7 @@ DialogManager::create_text()
 
   geom::isize dialog_size(dialog_width, dialog_height);
 
-  text_area.reset(new wstdisplay::TextArea(g_app.style().get_font(),
+  text_area.reset(new wstdisplay::TextArea(g_app.fonts().vera20,
                                            geom::frect(geom::irect(geom::ipoint(text_rect.left(), text_rect.top() + g_app.fonts().vera20->get_height()),
                                                                    geom::isize(text_width, 200))), true));
   text_area->set_font(g_app.fonts().vera20);

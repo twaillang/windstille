@@ -21,14 +21,12 @@ MenuItem::MenuItem(MenuComponent* parent_, const std::string& label_)
 void
 MenuItem::draw(wstdisplay::Canvas& canvas, const geom::frect& rect, bool is_active)
 {
-  surf::Color font_color;
+  surf::Color font_color = parent->get_style().get_text_color(is_active);
   wstdisplay::Font const* font = parent->get_font();
 
   if (is_active)
   {
-    canvas.fill_rounded_rect(rect, 5.0f, surf::Color(0.5f, 0.5f, 0.5f, 0.75f));
-    canvas.draw_rounded_rect(rect, 5.0f, surf::Color(1.0f, 1.0f, 1.0f, 1.0f));
-    font_color = surf::Color(1.0f, 1.0f, 1.0f);
+    parent->get_style().draw_selection(canvas, rect);
     fade_timer = 2.0f;
   }
   else
@@ -37,14 +35,11 @@ MenuItem::draw(wstdisplay::Canvas& canvas, const geom::frect& rect, bool is_acti
     {
       //canvas.fill_rounded_rect(rect, 5.0f, surf::Color(0.5f, 0.5f, 0.5f, 0.75f * fade_timer));
       //canvas.draw_rounded_rect(rect, 5.0f, surf::Color(1.0f, 1.0f, 1.0f, 1.0f * fade_timer));
-      font_color = surf::Color(0.75f + 0.25f * std::clamp(fade_timer, 0.0f, 1.0f),
-                         0.75f + 0.25f * std::clamp(fade_timer, 0.0f, 1.0f),
-                         0.75f + 0.25f * std::clamp(fade_timer, 0.0f, 1.0f),
-                         1.0f);
-    }
-    else
-    {
-      font_color = surf::Color(0.75f, 0.75f, 0.75f, 1.0f);
+      float const fade = std::clamp(fade_timer, 0.0f, 1.0f);
+      font_color = surf::Color(font_color.r + (1.0f - font_color.r) * fade,
+                               font_color.g + (1.0f - font_color.g) * fade,
+                               font_color.b + (1.0f - font_color.b) * fade,
+                               1.0f);
     }
   }
 
@@ -128,15 +123,7 @@ EnumMenuItem::draw(wstdisplay::Canvas& canvas, const geom::frect& rect, bool is_
 {
   MenuItem::draw(canvas, rect, is_active);
   wstdisplay::Font const* font = parent->get_font();
-  surf::Color font_color;
-  if (is_active)
-  {
-    font_color = surf::Color(1.0f, 1.0f, 1.0f);
-  }
-  else
-  {
-    font_color = surf::Color(0.75f, 0.75f, 0.75f, 1.0f);
-  }
+  surf::Color const font_color = parent->get_style().get_text_color(is_active);
 
   font->draw(canvas,
              glm::vec2(rect.right() - static_cast<float>(font->get_height())      - static_cast<float>(font->get_width(labels[index].label)),
@@ -223,15 +210,7 @@ SliderMenuItem::draw(wstdisplay::Canvas& canvas, const geom::frect& rect, bool i
   geom::frect const bar = bar_rect(rect);
   float const width = bar.width() * static_cast<float>(value - min_value) / static_cast<float>(max_value - min_value);
 
-  surf::Color color;
-  if (is_active)
-  {
-    color = surf::Color(1.0f, 1.0f, 1.0f);
-  }
-  else
-  {
-    color = surf::Color(0.75f, 0.75f, 0.75f, 1.0f);
-  }
+  surf::Color const color = parent->get_style().get_text_color(is_active);
 
   canvas.fill_rounded_rect(geom::frect(glm::vec2(bar.left(), bar.top()),
                                        geom::fsize(width, bar.height())),

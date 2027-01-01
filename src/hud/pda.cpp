@@ -24,7 +24,6 @@
 #include <wstdisplay/canvas.hpp>
 #include <wstinput/controller.hpp>
 #include <wstinput/input_event.hpp>
-#include <wstgui/style.hpp>
 
 #include "app/app.hpp"
 #include "app/controller_def.hpp"
@@ -62,10 +61,10 @@ PDA::PDA()
 {
   background = g_app.sprite().create(Pathname("images/pda/pda.sprite"));
 
-  ui_area.reset(new wstdisplay::TextArea(g_app.style().get_font(),
+  ui_area.reset(new wstdisplay::TextArea(g_app.fonts().vera20,
                                          geom::grow(geom::frect(pos + glm::vec2(40.0f, 50.0f),
                                                                 geom::fsize(315.0f, 435.0f)), -12.0f), false));
-  text_area.reset(new wstdisplay::TextArea(g_app.style().get_font(),
+  text_area.reset(new wstdisplay::TextArea(g_app.fonts().vera20,
                                            geom::grow(geom::frect(pos + glm::vec2(40.0f, 50.0f) + glm::vec2(0.0f, 56.0f),
                                                                   geom::fsize(315.0f, 380.0f)), -12.0f), false));
 

@@ -31,7 +31,8 @@ Fonts::Fonts(wstdisplay::Device& device) :
   vera12(&m_manager.get(m_manager.load(Pathname("fonts/Vera.ttf").get_sys_path(), 12,
                                         wstdisplay::FontEffect{.border = 2}))),
   vera20(&m_manager.get(m_manager.load(Pathname("fonts/Vera.ttf").get_sys_path(), 20,
-                                        wstdisplay::FontEffect{.border = 2})))
+                                        wstdisplay::FontEffect{.border = 2}))),
+  menu20(&m_manager.get(m_manager.load(Pathname("fonts/Vera.ttf").get_sys_path(), 20)))
 {
 }
 

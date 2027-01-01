@@ -48,6 +48,7 @@
 #include "app/recording.hpp"
 #include "app/windstille_main.hpp"
 #include "engine/script_manager.hpp"
+#include "gui/panel_style.hpp"
 #include "hud/virtual_gamepad.hpp"
 #include "font/fonts.hpp"
 #include "hud/controller_help_window.hpp"
@@ -152,7 +153,8 @@ WindstilleMain::main(int argc, char** argv)
       wstinput::InputManagerSDL   input_manager(controller_description);
       wstgui::ScreenManager screen_manager(system, *window, input_manager);
       TileFactory       tile_factory(Pathname("tiles.scm"), window->get_device());
-      wstgui::Style     style(fonts.vera20);
+      wstgui::Style     hud_style(fonts.vera20);
+      PanelStyle        style(fonts.menu20, surface_manager);
 
       screen_manager.sig_update().connect([&](float dt){
         sound_manager.update(dt);
@@ -218,7 +220,7 @@ WindstilleMain::main(int argc, char** argv)
         screen_manager.push_overlay(std::make_unique<InputConfigurator>());
       });
 
-      std::unique_ptr<wstgui::FrameHud> frame_hud = std::make_unique<wstgui::FrameHud>(style);
+      std::unique_ptr<wstgui::FrameHud> frame_hud = std::make_unique<wstgui::FrameHud>(hud_style);
       screen_manager.bind_key(SDLK_F10, [&screen_manager, &frame_hud]{
         bool const show_fps = !config.get_bool("show-fps");
         config.set_bool("show-fps", show_fps);

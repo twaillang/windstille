@@ -25,7 +25,6 @@
 #include <wstdisplay/canvas.hpp>
 #include <wstdisplay/opengl_window.hpp>
 #include <wstgui/screen_manager.hpp>
-#include <wstgui/style.hpp>
 
 #include "app/app.hpp"
 #include "app/controller_def.hpp"
@@ -38,7 +37,7 @@ InputConfigurator::InputConfigurator()
     wait_for_plus(false),
     minus(),
     out(),
-    area(g_app.style().get_font(),
+    area(g_app.fonts().vera20,
          geom::frect(120.0f,
                      100.0f,
                      static_cast<float>(g_app.window().get_size().width())  - 120.0f,

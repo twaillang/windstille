@@ -40,6 +40,7 @@ public:
   wstdisplay::Font const* ttffont;
   wstdisplay::Font const* vera12;
   wstdisplay::Font const* vera20;
+  wstdisplay::Font const* menu20;
 
 public:
   Fonts(Fonts const&) = delete;
