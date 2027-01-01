@@ -140,6 +140,18 @@ To run it from inside its source directory use:
  % build/windstille -d build/data/
 
 
+Recording Videos
+----------------
+
+Videos need `ffmpeg`, either next to the game or in the `PATH`:
+
+    windstille --record-video film.mp4 LEVELFILE
+
+F5 starts and stops a video while playing; those are saved in the
+folder `videos` of the user directory. Videos have 50 frames per second
+and the sound of the game. Existing files are never overwritten.
+
+
 Installation
 ------------
 

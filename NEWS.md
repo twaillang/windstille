@@ -1,6 +1,8 @@
 Windstille 0.4.0
 ----------------
  - new Gtkmm based level editor
+ - play the music that levels name
+ - record videos with --record-video FILE or F5, needs ffmpeg
 
 
 Windstille 0.3.1

@@ -72,7 +72,7 @@ Config::Config()
   add(new ConfigValue<std::string>("primary-controller-file",   _("Controller Config file to load"), true));
   add(new ConfigValue<std::string>("secondary-controller-file", _("Controller Config file to load"), true));
 
-  add(new ConfigValue<std::string>("screenshot-dir",  _("Directory where Screenshots are saved"), false));
+  add(new ConfigValue<std::string>("video-file",      _("File to which a video is recorded"), false));
 
   add(new ConfigValue<std::string>("recorder-file",   _("File to which demos are recorded"), false));
   add(new ConfigValue<std::string>("playback-file",   _("File from which a demo is played"), false));
@@ -187,7 +187,7 @@ Config::parse_args(int argc, char** argv)
 
   argp.add_group("Demo Recording/Playback Options:")
     .add_option('r', "record",      "FILE", "Record input events to FILE")
-    //.add_option('x', "record-video","DIR",  "Record a gameplay video to DIR")
+    .add_option('x', "record-video","FILE", "Record a gameplay video to FILE, needs ffmpeg")
     .add_option('p', "play",        "FILE", "Playback input events from FILE");
 
   {
@@ -216,7 +216,7 @@ Config::parse_args(int argc, char** argv)
         break;
 
       case 'x':
-        get<std::string>("screenshot-dir") = opt.argument;
+        get<std::string>("video-file") = opt.argument;
         break;
 
       case 'p':

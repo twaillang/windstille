@@ -16,21 +16,44 @@
 **  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
 #include <iostream>
 #include "app/sound_manager.hpp"
 
+#include <wstsound/openal_system.hpp>
 #include <wstsound/sound_manager.hpp>
 #include <wstsound/sound_source.hpp>
 
+#include "app/sound_output.hpp"
 #include "util/pathname.hpp"
 
 namespace windstille {
 
 SoundManager::SoundManager() :
-  m_manager(std::make_unique<wstsound::SoundManager>()),
+  m_manager(),
+  m_output(),
   m_current_music(),
   m_next_music()
 {
+#if defined(WSTSOUND_WITH_LOOPBACK) && !defined(ANDROID) && !defined(__ANDROID__) && !defined(WINDSTILLE_R36S)
+  try
+  {
+    auto openal = std::make_unique<wstsound::OpenALSystem>();
+    auto& device = openal->open_loopback_device(SoundOutput::sample_rate, SoundOutput::channels);
+    m_manager = std::make_unique<wstsound::SoundManager>(std::move(openal));
+    m_output = std::make_unique<SoundOutput>(device);
+  }
+  catch (std::exception const& err)
+  {
+    std::cerr << "Recordings will have no sound: " << err.what() << std::endl;
+    m_manager.reset();
+  }
+#endif
+
+  if (!m_manager)
+  {
+    m_manager = std::make_unique<wstsound::SoundManager>();
+  }
 }
 
 SoundManager::~SoundManager()
@@ -113,6 +136,33 @@ void
 SoundManager::update(float delta)
 {
   m_manager->update(delta);
+
+  if (m_output)
+  {
+    m_output->update(delta);
+  }
+}
+
+void
+SoundManager::hold_output(bool enabled)
+{
+  if (m_output)
+  {
+    m_output->hold(enabled);
+  }
+}
+
+void
+SoundManager::render_output(std::span<int16_t> samples, bool audible)
+{
+  if (m_output)
+  {
+    m_output->render(samples, audible);
+  }
+  else
+  {
+    std::ranges::fill(samples, int16_t{0});
+  }
 }
 
 } // namespace windstille

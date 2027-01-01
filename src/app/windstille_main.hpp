@@ -49,6 +49,8 @@
 
 namespace windstille {
 
+class Recording;
+
 class WindstilleMain
 {
 public:
@@ -58,7 +60,7 @@ public:
   int main(int argc, char** argv);
 
 private:
-  void run();
+  void run(Recording& recording);
   void init_modules();
   void deinit_modules();
 

@@ -45,6 +45,7 @@
 #include "app/config.hpp"
 #include "app/console.hpp"
 #include "app/controller_def.hpp"
+#include "app/recording.hpp"
 #include "app/windstille_main.hpp"
 #include "engine/script_manager.hpp"
 #include "hud/virtual_gamepad.hpp"
@@ -188,6 +189,11 @@ WindstilleMain::main(int argc, char** argv)
         }
       });
 
+      Recording recording(*window, screen_manager, sound_manager);
+      screen_manager.bind_key(SDLK_F5, [&recording]{
+        recording.toggle_video();
+      });
+
       screen_manager.bind_key(SDLK_F6, []{
         SDL_SetRelativeMouseMode(SDL_FALSE);
       });
@@ -265,7 +271,7 @@ WindstilleMain::main(int argc, char** argv)
         ConsoleLog << "Writing screenshot to: '" << filename << "'" << std::endl;
       });
 
-      run();
+      run(recording);
 
       config.save();
 
@@ -288,6 +294,7 @@ WindstilleMain::main(int argc, char** argv)
         Module.setStatus('Exception: ' + msg);
     }, err.what());
 #endif
+    return 1;
   }
   catch (...)
   {
@@ -299,14 +306,17 @@ WindstilleMain::main(int argc, char** argv)
         Module.setStatus('Exception: unknown');
     });
 #endif
+    return 1;
   }
 
   return 0;
 }
 
 void
-WindstilleMain::run()
+WindstilleMain::run(Recording& recording)
 {
+  recording.start();
+
   if (config.get<std::string>("levelfile").is_set())
   {
     Pathname filename(config.get_string("levelfile"), Pathname::kSysPath);
@@ -346,6 +356,7 @@ WindstilleMain::run()
   }
 
   g_app.screen().run();
+  recording.finish();
 }
 
 void

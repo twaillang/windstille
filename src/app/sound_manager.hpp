@@ -19,7 +19,9 @@
 #ifndef HEADER_WINDSTILLE_APP_SOUND_MANAGER_HPP
 #define HEADER_WINDSTILLE_APP_SOUND_MANAGER_HPP
 
+#include <cstdint>
 #include <memory>
+#include <span>
 
 #include <wstsound/fwd.hpp>
 
@@ -30,6 +32,7 @@ class SoundManager;
 namespace windstille {
 
 class Pathname;
+class SoundOutput;
 
 class SoundManager
 {
@@ -52,10 +55,14 @@ public:
 
   void update(float delta);
 
+  void hold_output(bool enabled);
+  void render_output(std::span<int16_t> samples, bool audible);
+
   wstsound::SoundManager& get_mgr() const { return *m_manager; }
 
 private:
   std::unique_ptr<wstsound::SoundManager> m_manager;
+  std::unique_ptr<SoundOutput> m_output;
 
   wstsound::SoundSourcePtr m_current_music;
   wstsound::SoundSourcePtr m_next_music;
