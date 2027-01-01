@@ -19,9 +19,9 @@ namespace windstille {
 
 namespace {
 
-float const MIN_ELEVATION = glm::radians(-50.0f);
+float const MIN_ELEVATION = glm::radians(-72.0f);
 float const MAX_ELEVATION = glm::radians(70.0f);
-float const TARGET_ANGLE = glm::radians(48.0f);
+float const TARGET_ANGLE = glm::radians(70.0f);
 float const TARGET_DISTANCE = 1200.0f;
 float const HOLD_TIME = 0.25f;
 
@@ -37,7 +37,7 @@ Aim::Aim() :
 }
 
 void
-Aim::update(wstinput::Controller const& controller, glm::vec2 const& shoulder, bool east, float delta)
+Aim::track_pointer(wstinput::Controller const& controller)
 {
   if (controller.button_was_pressed(POINTER_BUTTON))
   {
@@ -47,6 +47,12 @@ Aim::update(wstinput::Controller const& controller, glm::vec2 const& shoulder, b
   {
     m_pointer = false;
   }
+}
+
+void
+Aim::update(wstinput::Controller const& controller, glm::vec2 const& shoulder, bool east, float delta)
+{
+  track_pointer(controller);
 
   m_hold = std::max(0.0f, m_hold - delta);
 

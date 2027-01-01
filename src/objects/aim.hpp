@@ -23,6 +23,7 @@ public:
   Aim();
 
   void set_enabled(bool enabled) { m_enabled = enabled; }
+  void track_pointer(wstinput::Controller const& controller);
   void update(wstinput::Controller const& controller, glm::vec2 const& shoulder, bool east, float delta);
 
   bool is_active() const { return m_hold > 0.0f; }

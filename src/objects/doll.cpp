@@ -275,6 +275,7 @@ void
 Doll::update_aim(wstinput::Controller const& controller, float delta)
 {
   m_pistol.update(delta);
+  m_aim.track_pointer(controller);
 
   if (m_state != kStanding && m_state != kWalking && m_state != kRunning &&
       m_state != kDucking && m_state != kAiming)
