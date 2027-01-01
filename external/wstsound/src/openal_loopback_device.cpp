@@ -39,7 +39,6 @@ OpenALLoopbackDevice::OpenALLoopbackDevice(OpenALSystem& openal, int frequency, 
   ALCenum format_al = ALC_SHORT_SOFT;
 
   if (alcIsRenderFormatSupportedSOFT(m_device, m_frequency, channels_al, format_al) != AL_TRUE) {
-    alcCloseDevice(m_device);
     throw SoundError("OpenALLoopbackDevice: format not supported");
   }
 
@@ -59,7 +58,6 @@ OpenALLoopbackDevice::OpenALLoopbackDevice(OpenALSystem& openal, int frequency, 
 
 OpenALLoopbackDevice::~OpenALLoopbackDevice()
 {
-  alcCloseDevice(m_device);
 }
 
 size_t
