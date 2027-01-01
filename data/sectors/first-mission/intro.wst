@@ -1,0 +1,11 @@
+(windstille-sector
+  (version 3)
+  (name "")
+  (ambient-color 1 1 1 1)
+  (init-script "intro.nut")
+  (music "music/silence_wip.ogg")
+  (music-loop #t)
+  (navigation
+    (nodes)
+    (edges))
+  (layers))

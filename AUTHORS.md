@@ -11,6 +11,13 @@ Programming
 * Mark Dillavou - Line72 - <line72@line72.net>
 
 
+Story
+-----
+* Ingo Ruhnke - Grumbel - <grumbel@gmail.com>
+* Meeks
+* James Gregory
+
+
 Graphics
 --------
 * Ingo Ruhnke - Grumbel - <grumbel@gmail.com>

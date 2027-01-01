@@ -38,7 +38,7 @@ public:
   static void display_option_menu();
   static void display_debug_menu();
   static void activate(std::string const& name);
-  static void display_story_menu();
+  static void start_story();
   static void display_test_menu();
   static void display_pause_menu();
   static void display_scenario_menu();

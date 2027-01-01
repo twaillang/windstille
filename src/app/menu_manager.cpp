@@ -123,7 +123,7 @@ void
 MenuManager::activate(std::string const& name)
 {
   static std::map<std::string, std::function<void ()>> const s_entries = {
-    {"story", &MenuManager::display_story_menu},
+    {"story", &MenuManager::start_story},
     {"scenario", &MenuManager::display_scenario_menu},
     {"options", &MenuManager::display_option_menu},
     {"credits", &MenuManager::display_credits},
@@ -145,13 +145,9 @@ MenuManager::activate(std::string const& name)
 
 
 void
-MenuManager::display_story_menu()
+MenuManager::start_story()
 {
-  wstgui::Menu menu("Story Mode", create_centered_rect(400, 300), g_app.style());
-
-  menu.add_button("Not available yet", []{ g_app.screen().pop_overlay(); });
-
-  menu.show(g_app.screen());
+  menu_start_scenario(Pathname("sectors/first-mission/intro.wst"));
 }
 
 
@@ -380,6 +376,12 @@ MenuManager::display_credits()
                  "  James Gregory -\n"
                  "  David Kamphausen - Godrin - &lt;david.kamphausen@web.de&gt;\n"
                  "  Mark Dillavou - Line72- &lt;line72@line72.net&gt;\n"
+                 "\n"
+                 "Story\n"
+                 "=====\n"
+                 "  Ingo Ruhnke - Grumbel - &lt;grumbel@gmail.com&gt;\n"
+                 "  Meeks\n"
+                 "  James Gregory\n"
                  "\n"
                  "Graphics\n"
                  "========\n"
