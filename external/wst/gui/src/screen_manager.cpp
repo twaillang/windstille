@@ -32,8 +32,14 @@ ScreenManager::ScreenManager(wstsystem::System& system, wstdisplay::OpenGLWindow
   m_ticks(0),
   m_overlap_delta(0),
   m_do_quit(false),
+  m_fixed_frame(0),
+  m_realtime(true),
+  m_next_frame(0),
+  m_input_enabled(true),
   m_key_bindings(),
   m_huds(),
+  m_sig_input(),
+  m_sig_frame(),
   m_sig_update(),
   m_sig_draw_begin(),
   m_sig_draw_end(),
@@ -74,9 +80,55 @@ ScreenManager::run()
   while (!m_do_quit && !m_screens.empty())
   {
     run_frame();
-    m_system.delay(5);
+    if (m_fixed_frame > 0) {
+      wait_for_next_frame();
+    } else {
+      m_system.delay(5);
+    }
   }
 #endif
+}
+
+void
+ScreenManager::set_fixed_frame(int msec, bool realtime)
+{
+  m_fixed_frame = msec;
+  m_realtime = realtime;
+  m_next_frame = m_system.get_ticks();
+}
+
+void
+ScreenManager::wait_for_next_frame()
+{
+  if (!m_realtime) { return; }
+
+  unsigned int const interval = static_cast<unsigned int>(m_fixed_frame);
+  unsigned int const now = m_system.get_ticks();
+
+  m_next_frame += interval;
+  int const remaining = static_cast<int>(m_next_frame - now);
+  if (remaining < -5 * m_fixed_frame) {
+    m_next_frame = now;
+  } else if (remaining > 0) {
+    m_system.delay(remaining);
+  }
+}
+
+void
+ScreenManager::update_screens(float step)
+{
+  m_input.update(step);
+
+  if (!m_overlay_screens.empty()) {
+    m_overlay_screens.back()->update(step, m_input.get_controller());
+  } else if (!m_screens.empty()) {
+    m_screens.back()->update(step, m_input.get_controller());
+  }
+
+  for(Screen* hud : m_huds) {
+    hud->update(step, m_input.get_controller());
+  }
+  m_input.clear();
 }
 
 void
@@ -87,30 +139,33 @@ ScreenManager::run_frame()
   static const float step = 0.001f;
 
   Uint32 const now = m_system.get_ticks();
-  float delta = static_cast<float>(now - m_ticks) / 1000.0f + m_overlap_delta;
+  float elapsed = static_cast<float>(now - m_ticks) / 1000.0f;
   m_ticks = now;
 
-  while (delta > step)
+  if (m_fixed_frame > 0)
   {
-    m_input.update(delta);
+    elapsed = static_cast<float>(m_fixed_frame) / 1000.0f;
+    m_overlap_delta = 0.0f;
+    m_sig_input();
 
-    if (!m_overlay_screens.empty()) {
-      m_overlay_screens.back()->update(step, m_input.get_controller());
-    } else if (!m_screens.empty()) {
-      m_screens.back()->update(step, m_input.get_controller());
+    for (int i = 0; i < m_fixed_frame; ++i) {
+      update_screens(step);
+    }
+  }
+  else
+  {
+    float delta = elapsed + m_overlap_delta;
+
+    while (delta > step)
+    {
+      update_screens(step);
+      delta -= step;
     }
 
-    for(Screen* hud : m_huds) {
-      hud->update(step, m_input.get_controller());
-    }
-    m_input.clear();
-
-    delta -= step;
+    m_overlap_delta = delta;
   }
 
-  m_overlap_delta = delta;
-
-  m_sig_update(delta);
+  m_sig_update(elapsed);
   m_system.update();
 
   draw();
@@ -170,6 +225,8 @@ ScreenManager::draw()
       .screen_matrix = scale
     });
   renderer.end_frame();
+
+  m_sig_frame();
 
   m_window.swap_buffers();
 }
@@ -245,6 +302,18 @@ ScreenManager::apply_pending_actions()
 void
 ScreenManager::handle_event(const SDL_Event& event)
 {
+  if (!m_input_enabled)
+  {
+    if (event.type == SDL_QUIT) {
+      quit();
+    } else if (event.type == SDL_KEYDOWN) {
+      if (auto binding = m_key_bindings.find(event.key.keysym.sym); binding != m_key_bindings.end()) {
+        binding->second();
+      }
+    }
+    return;
+  }
+
   // pointer and touch input reaches the HUDs too, e.g. an on-screen
   // gamepad, in addition to the screens below
   switch(event.type)

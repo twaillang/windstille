@@ -60,6 +60,12 @@ public:
   /** Color the screen is cleared to before drawing */
   void set_clear_color(surf::Color const& color) { m_clear_color = color; }
 
+  void set_fixed_frame(int msec, bool realtime = true);
+  int get_fixed_frame() const { return m_fixed_frame; }
+  void set_input_enabled(bool enabled) { m_input_enabled = enabled; }
+
+  wstsystem::Signal<void ()>& sig_input() { return m_sig_input; };
+  wstsystem::Signal<void ()>& sig_frame() { return m_sig_frame; };
   wstsystem::Signal<void (float)>& sig_update() { return m_sig_update; };
   wstsystem::Signal<void (wstdisplay::Canvas&)>& sig_draw_begin() { return m_sig_draw_begin; };
   wstsystem::Signal<void (wstdisplay::Canvas&)>& sig_draw_end() { return m_sig_draw_end; };
@@ -67,6 +73,8 @@ public:
 private:
   /** Update and draw one frame */
   void run_frame();
+  void update_screens(float step);
+  void wait_for_next_frame();
   void apply_pending_actions();
   void draw();
   void handle_event(const SDL_Event& event);
@@ -92,9 +100,16 @@ private:
   float m_overlap_delta;
   bool  m_do_quit;
 
+  int m_fixed_frame;
+  bool m_realtime;
+  unsigned int m_next_frame;
+  bool m_input_enabled;
+
   std::unordered_map<SDL_Keycode, std::function<void()>> m_key_bindings;
   std::vector<Screen*> m_huds;
 
+  wstsystem::Signal<void ()> m_sig_input;
+  wstsystem::Signal<void ()> m_sig_frame;
   wstsystem::Signal<void (float)> m_sig_update;
   wstsystem::Signal<void (wstdisplay::Canvas&)> m_sig_draw_begin;
   wstsystem::Signal<void (wstdisplay::Canvas&)> m_sig_draw_end;
