@@ -25,6 +25,7 @@
 #include <logmich/log.hpp>
 
 #include "app/app.hpp"
+#include "app/globals.hpp"
 #include "app/sound_manager.hpp"
 #include "collision/collision_engine.hpp"
 #include "engine/sector_builder.hpp"
@@ -135,10 +136,13 @@ Sector::draw(SceneContext& sc)
       (*i)->draw(sc);
   }
 
-  wstdisplay::Canvas& control = sc.control();
-  wstdisplay::Canvas::Scope scope(control);
-  control.set_z(1000.0f);
-  navigation_graph->draw(control, 4.0f);
+  if (navigation_debug)
+  {
+    wstdisplay::Canvas& control = sc.control();
+    wstdisplay::Canvas::Scope scope(control);
+    control.set_z(1000.0f);
+    navigation_graph->draw(control, 4.0f);
+  }
 }
 
 

@@ -32,6 +32,7 @@
 
 #include "app/app.hpp"
 #include "app/controller_def.hpp"
+#include "app/globals.hpp"
 #include "engine/entity.hpp"
 #include "engine/sector.hpp"
 #include "font/fonts.hpp"
@@ -88,9 +89,12 @@ Doll::draw (SceneContext& sc)
                              "[" + entity->get_use_verb() + "]");
   }
 
-  sc.highlight().fill_rect(geom::frect(m_pos - glm::vec2(-10.0f, -10.0f),
-                                       m_pos + glm::vec2(-10.0f, -10.0f)),
-                           surf::Color(1.0f, 1.0f, 1.0f));
+  if (navigation_debug)
+  {
+    sc.highlight().fill_rect(geom::frect(m_pos - glm::vec2(-10.0f, -10.0f),
+                                         m_pos + glm::vec2(-10.0f, -10.0f)),
+                             surf::Color(1.0f, 1.0f, 1.0f));
+  }
 }
 
 void

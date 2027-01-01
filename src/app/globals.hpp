@@ -36,6 +36,8 @@ extern float game_speed;
 
 extern bool collision_debug;
 
+extern bool navigation_debug;
+
 } // namespace windstille
 
 #endif

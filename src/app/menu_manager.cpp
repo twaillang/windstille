@@ -35,6 +35,7 @@
 
 #include "app/app.hpp"
 #include "app/config.hpp"
+#include "app/globals.hpp"
 #include "app/sound_manager.hpp"
 #include "app/windstille.hpp"
 #include "engine/sector.hpp"
@@ -281,6 +282,11 @@ MenuManager::display_debug_menu()
   menu.add_slider("Ambient Light (Blue)", int(amb.b*100), 0, 100, 10,
                   std::bind(&MenuManager::menu_ambient_light, _1, 2));
 
+  menu.add_enum("Navigation Lines", navigation_debug,
+                std::bind(&MenuManager::menu_navigation_debug, _1))
+    .add_pair(0, "off")
+    .add_pair(1, "on");
+
   menu.show(g_app.screen());
 }
 
@@ -481,6 +487,12 @@ MenuManager::menu_controller_debug(int i)
   config.set_bool("show-controller", i);
   log_not_implemented();
   //g_app.show_controller_debug(i);
+}
+
+void
+MenuManager::menu_navigation_debug(int i)
+{
+  navigation_debug = (i != 0);
 }
 
 void

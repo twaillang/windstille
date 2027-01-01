@@ -26,6 +26,8 @@ float game_speed = 1.0f;
 
 bool collision_debug = false;
 
+bool navigation_debug = false;
+
 } // namespace windstille
 
 /* EOF */
