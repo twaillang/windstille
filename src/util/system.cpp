@@ -31,6 +31,27 @@
 #  include <android/log.h>
 #endif
 
+#ifdef _WIN32
+#  ifndef WIN32_LEAN_AND_MEAN
+#    define WIN32_LEAN_AND_MEAN
+#  endif
+#  ifndef NOMINMAX
+#    define NOMINMAX
+#  endif
+#  include <windows.h>
+
+namespace {
+
+bool
+has_sectors(std::string const& datadir)
+{
+  DWORD const attributes = GetFileAttributesA((datadir + "sectors").c_str());
+  return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+} // namespace
+#endif
+
 std::string System::find_default_datadir()
 {
 #ifdef __EMSCRIPTEN__
@@ -45,6 +66,23 @@ std::string System::find_default_datadir()
   return "";
 #elif defined(_WIN32)
   // TODO: do something with GetModuleFileName()
+  if (!has_sectors("data/"))
+  {
+    char filename[MAX_PATH];
+    DWORD const length = GetModuleFileNameA(nullptr, filename, MAX_PATH);
+    if (length > 0 && length < MAX_PATH)
+    {
+      std::string const exe(filename, length);
+      std::string const exedir = exe.substr(0, exe.find_last_of("\\/") + 1);
+      for (std::string const& datadir : {exedir + "data/", exedir + "../data/"})
+      {
+        if (has_sectors(datadir))
+        {
+          return datadir;
+        }
+      }
+    }
+  }
   return "data/";
 #else
   return "data/";

@@ -139,6 +139,10 @@ To run it from inside its source directory use:
 
  % build/windstille -d build/data/
 
+On Windows the game can also be started with a double-click. It uses the
+folder `data` of the current directory, the one next to the `.exe` or
+the one in the folder above it, whichever has the levels first.
+
 
 Recording and Playback
 ----------------------
