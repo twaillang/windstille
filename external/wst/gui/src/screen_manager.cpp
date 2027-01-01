@@ -165,6 +165,10 @@ ScreenManager::run_frame()
     m_overlap_delta = delta;
   }
 
+  if (!m_screens.empty()) {
+    m_screens.back()->animate(elapsed);
+  }
+
   m_sig_update(elapsed);
   m_system.update();
 

@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <functional>
 #include <iostream>
+#include <map>
 
 #include <logmich/log.hpp>
 #include <wstdisplay/canvas.hpp>
@@ -118,41 +119,27 @@ MenuManager::display_option_menu()
 
 
 void
-MenuManager::display_main_menu()
+MenuManager::activate(std::string const& name)
 {
-  wstgui::Menu menu("", create_positioned_rect(glm::vec2(400-20, 200), geom::fsize(250, 254)), g_app.style(), false);
+  static std::map<std::string, std::function<void ()>> const s_entries = {
+    {"story", &MenuManager::display_story_menu},
+    {"scenario", &MenuManager::display_scenario_menu},
+    {"options", &MenuManager::display_option_menu},
+    {"credits", &MenuManager::display_credits},
+    {"help", &MenuManager::display_help},
+    {"tests", &MenuManager::display_test_menu},
+    {"quit", &MenuManager::menu_quit}
+  };
 
-  menu.add_button("Story Mode", std::bind(&MenuManager::display_story_menu));
-  menu.add_button("Select Scenario", std::bind(&MenuManager::display_scenario_menu));
-  menu.add_button("Options", std::bind(&MenuManager::display_option_menu));
-  menu.add_button("Credits", std::bind(&MenuManager::display_credits));
-  menu.add_button("Help", std::bind(&MenuManager::display_help));
-  menu.add_button("Test Screens", std::bind(&MenuManager::display_test_menu));
-  menu.add_button("Quit", std::bind(&MenuManager::menu_quit));
-
-  { // Construct Copyright box
-    std::unique_ptr<wstgui::GroupComponent> text_group(new wstgui::GroupComponent("", menu.get_root()));
-
-    text_group->set_geometry(
-      geom::frect(glm::vec2(static_cast<float>(g_app.window().get_size().width())/2.0f - 390.0f,
-                            static_cast<float>(g_app.window().get_size().height())     - 100.0f),
-                  geom::fsize(800.0f - 20.0f,
-                              100.0f - 10.0f)));
-
-    std::unique_ptr<wstgui::TextView> text(new wstgui::TextView(text_group.get()));
-    text->set_geometry(text_group->get_child_rect());
-    text->set_font(g_app.fonts().vera12);
-    text->set_text("Windstille " WINDSTILLE_VERSION " - Copyright (C) 2009 Ingo Ruhnke &lt;grumbel@gmail.com&gt;\n"
-                   "\n"
-                   "This program is free software: you can redistribute it and/or modify "
-                   "it under the terms of the GNU General Public License as published by "
-                   "the Free Software Foundation, either version 3 of the License, or "
-                   "(at your option) any later version.");
-    text_group->pack(std::move(text));
-    menu.get_root()->add_child(std::move(text_group));
+  auto const it = s_entries.find(name);
+  if (it == s_entries.end())
+  {
+    log_error("unknown menu entry '{}'", name);
   }
-
-  menu.show(g_app.screen());
+  else
+  {
+    it->second();
+  }
 }
 
 
@@ -400,7 +387,16 @@ MenuManager::display_credits()
                  "Music\n"
                  "=====\n"
                  "  Ralph Weinert &lt;r.weinert@bluewin.ch&gt;\n"
-                 "  Marek Moeckel - Wansti - &lt;wansti@gmx.de&gt;\n");
+                 "  Marek Moeckel - Wansti - &lt;wansti@gmx.de&gt;\n"
+                 "\n"
+                 "License\n"
+                 "=======\n"
+                 "Windstille " WINDSTILLE_VERSION " - Copyright (C) 2009 Ingo Ruhnke &lt;grumbel@gmail.com&gt;\n"
+                 "\n"
+                 "This program is free software: you can redistribute it and/or modify "
+                 "it under the terms of the GNU General Public License as published by "
+                 "the Free Software Foundation, either version 3 of the License, or "
+                 "(at your option) any later version.\n");
   text->set_active(true);
 
   group->pack(std::move(text));
@@ -408,26 +404,6 @@ MenuManager::display_credits()
   g_app.screen().push_overlay(std::move(manager));
 }
 
-
-geom::frect
-MenuManager::create_positioned_rect(glm::vec2 const& pos_, geom::fsize const& size)
-{
-  glm::vec2 pos = pos_;
-
-  // move pos to center of rect
-  pos.x += size.width()  / 2.0f;
-  pos.y += size.height() / 2.0f;
-
-  // scale the coordinates
-  pos.x = pos.x * static_cast<float>(g_app.window().get_size().width())  / 800.0f;
-  pos.y = pos.y * static_cast<float>(g_app.window().get_size().height()) / 600.0f;
-
-  // move pos back to top/left
-  pos.x -= size.width()  / 2.0f;
-  pos.y -= size.height() / 2.0f;
-
-  return geom::frect(pos, size);
-}
 
 geom::frect
 MenuManager::create_centered_rect(float w, float h)
@@ -473,7 +449,6 @@ void
 MenuManager::menu_quit()
 {
   //GameSession::current()->quit();
-  g_app.screen().pop_overlay();
   g_app.screen().quit();
 }
 

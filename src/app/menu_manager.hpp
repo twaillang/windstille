@@ -37,7 +37,7 @@ class MenuManager
 public:
   static void display_option_menu();
   static void display_debug_menu();
-  static void display_main_menu();
+  static void activate(std::string const& name);
   static void display_story_menu();
   static void display_test_menu();
   static void display_pause_menu();
@@ -51,10 +51,6 @@ private:
   /** Position a menu with the given size \a w, \a h at the center of
       the screen */
   static geom::frect create_centered_rect(float w, float h);
-
-  /** Position a menu at the given positions, while thread the
-      positions relative to the 800x600 ration */
-  static geom::frect create_positioned_rect(glm::vec2 const& pos, geom::fsize const& size);
 
   // Callbacks
   static void menu_start_game();

@@ -18,20 +18,20 @@
 
 #include "screen/title_screen.hpp"
 
+#include <wstinput/controller.hpp>
+
 #include "app/app.hpp"
+#include "app/controller_def.hpp"
 #include "app/menu_manager.hpp"
 #include "app/sound_manager.hpp"
-#include <wstdisplay/canvas.hpp>
-#include <wstdisplay/opengl_window.hpp>
+#include "gui/panel_style.hpp"
 #include "util/pathname.hpp"
 
 namespace windstille {
 
-TitleScreen::TitleScreen()
-  : background(g_app.sprite().create(Pathname("images/titlescreen.sprite")))
+TitleScreen::TitleScreen() :
+  m_scene()
 {
-  background.set_scale(std::max(float(g_app.window().get_size().width())  / background.get_width(),
-                                float(g_app.window().get_size().height()) / background.get_height()));
 }
 
 TitleScreen::~TitleScreen()
@@ -46,28 +46,86 @@ TitleScreen::on_startup()
   {
     g_app.sound().play_music(music, true);
   }
-
-  MenuManager::display_main_menu();
 }
 
 void
 TitleScreen::draw(wstdisplay::Canvas& canvas)
 {
-  background.draw(canvas,
-                  glm::vec2(static_cast<float>(g_app.window().get_size().width())  / 2.0f - (background.get_width()  * background.get_scale() / 2.0f),
-                            static_cast<float>(g_app.window().get_size().height()) / 2.0f - (background.get_height() * background.get_scale() / 2.0f)));
+  m_scene.draw(canvas);
 }
 
 void
-TitleScreen::update(float delta, wstinput::Controller const& controller)
+TitleScreen::animate(float delta)
 {
-  background.update(delta);
+  m_scene.update(delta);
 }
 
 void
-TitleScreen::handle_event(SDL_Event const& )
+TitleScreen::activate()
 {
+  g_app.style().on_activate();
+  MenuManager::activate(m_scene.get_selected_name());
+}
 
+void
+TitleScreen::update(float, wstinput::Controller const& controller)
+{
+  glm::vec2 const pointer(controller.get_pointer_state(POINTER_X), controller.get_pointer_state(POINTER_Y));
+
+  for (auto const& event : controller.get_events())
+  {
+    bool changed = false;
+    bool activated = false;
+
+    if (event.type == wstinput::POINTER_EVENT)
+    {
+      changed = m_scene.select(m_scene.room_at(pointer));
+    }
+    else if (event.type == wstinput::BUTTON_EVENT && event.button.down)
+    {
+      switch (event.button.name)
+      {
+        case MENU_UP_BUTTON:
+          changed = m_scene.select(TitleScene::Direction::UP);
+          break;
+
+        case MENU_DOWN_BUTTON:
+          changed = m_scene.select(TitleScene::Direction::DOWN);
+          break;
+
+        case MENU_LEFT_BUTTON:
+          changed = m_scene.select(TitleScene::Direction::LEFT);
+          break;
+
+        case MENU_RIGHT_BUTTON:
+          changed = m_scene.select(TitleScene::Direction::RIGHT);
+          break;
+
+        case POINTER_BUTTON:
+          changed = m_scene.select(m_scene.room_at(pointer));
+          activated = m_scene.room_at(pointer) != -1;
+          break;
+
+        case OK_BUTTON:
+        case ENTER_BUTTON:
+          activated = true;
+          break;
+
+        default:
+          break;
+      }
+    }
+
+    if (changed)
+    {
+      g_app.style().on_select();
+    }
+    if (activated)
+    {
+      activate();
+      return;
+    }
+  }
 }
 
 } // namespace windstille

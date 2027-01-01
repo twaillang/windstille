@@ -21,14 +21,14 @@
 
 #include <wstgui/screen.hpp>
 
-#include "sprite2d/sprite.hpp"
+#include "screen/title_scene.hpp"
 
 namespace windstille {
 
 class TitleScreen : public wstgui::Screen
 {
 private:
-  Sprite background;
+  TitleScene m_scene;
 
 public:
   TitleScreen();
@@ -38,8 +38,10 @@ public:
 
   void draw(wstdisplay::Canvas& canvas) override;
   void update(float delta, wstinput::Controller const& controller) override;
+  void animate(float delta) override;
 
-  void handle_event(SDL_Event const& ) override;
+private:
+  void activate();
 
 private:
   TitleScreen (TitleScreen const&);

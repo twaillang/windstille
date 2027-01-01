@@ -35,6 +35,8 @@ public:
       controller */
   virtual void update(float delta, const Controller& controller) =0;
 
+  virtual void animate(float) {}
+
   /** Called once a new SDL_Event arrives */
   virtual void handle_event(const SDL_Event& ) {}
 
