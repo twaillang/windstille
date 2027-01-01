@@ -40,10 +40,9 @@ endif(BUILD_TESTS)
 
 # xcf2png is only needed for native desktop data generation; wasm/android/r36s
 # preload or ship assets separately and lack the tool in the cross env.
-if(EMSCRIPTEN OR WINDSTILLE_EMSCRIPTEN OR CMAKE_CROSSCOMPILING)
-  find_program(XCF2PNG xcf2png)
-else()
-  find_program(XCF2PNG xcf2png REQUIRED)
+find_program(XCF2PNG xcf2png)
+if(NOT XCF2PNG AND NOT (EMSCRIPTEN OR WINDSTILLE_EMSCRIPTEN OR CMAKE_CROSSCOMPILING))
+  message(WARNING "xcf2png not found, using the .png decals from data/ as they are")
 endif()
 find_package(Threads REQUIRED)
 # JPEG/PNG system libs optional — surfcpp defaults to header-only stb_image.
