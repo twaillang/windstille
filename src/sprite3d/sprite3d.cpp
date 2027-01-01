@@ -45,6 +45,7 @@ Sprite3D::Sprite3D() :
   next_action(),
   abort_at_frame(),
   m_blend(wstdisplay::Blend::Opaque),
+  m_color(1.0f, 1.0f, 1.0f, 1.0f),
   m_meshes(),
   m_vertices()
 {
@@ -60,6 +61,7 @@ Sprite3D::Sprite3D(std::filesystem::path const& filename, sprite3d::Manager& spr
   next_action(),
   abort_at_frame(),
   m_blend(wstdisplay::Blend::Opaque),
+  m_color(1.0f, 1.0f, 1.0f, 1.0f),
   m_meshes(),
   m_vertices()
 {
@@ -83,6 +85,7 @@ Sprite3D::Sprite3D(Sprite3D const& rhs) :
   next_action(rhs.next_action),
   abort_at_frame(rhs.abort_at_frame),
   m_blend(rhs.m_blend),
+  m_color(rhs.m_color),
   m_meshes(),
   m_vertices()
 {
@@ -102,6 +105,7 @@ Sprite3D::operator=(Sprite3D const& rhs)
     next_action      = rhs.next_action;
     abort_at_frame   = rhs.abort_at_frame;
     m_blend          = rhs.m_blend;
+    m_color          = rhs.m_color;
     // the meshes hold the pose of this sprite, they aren't shared
   }
   return *this;
@@ -410,7 +414,7 @@ Sprite3D::draw(wstdisplay::Canvas& canvas, glm::vec2 const& pos, float z_pos, gl
       out.nx = 0.0f;
       out.ny = 0.0f;
       out.nz = 1.0f;
-      out.color = wstdisplay::pack_color(surf::Color(1.0f, 1.0f, 1.0f));
+      out.color = wstdisplay::pack_color(m_color);
     }
 
     wstdisplay::Mesh& gpu_mesh = *m_meshes[m];

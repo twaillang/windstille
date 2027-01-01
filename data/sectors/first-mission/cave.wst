@@ -502,11 +502,13 @@
       (visible #t)
       (locked #t)
       (objects
-        (character
+        (spider
           (name "spider")
           (pos 560 538)
           (z-pos 50)
-          (sprite3d "models/characters/spider/spider.wsprite"))
+          (min-x 465)
+          (max-x 730)
+          (callback "spider_defeated"))
         (trigger
           (x 600)
           (y 300)

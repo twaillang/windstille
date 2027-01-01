@@ -73,6 +73,7 @@ public:
   /** Set the GameSession into a mode for cutscenes, this means for
       most part to switch into a 16:9 viewmode with black borders */
   void set_cutscene_mode(bool t);
+  bool is_cutscene() const;
 
   /** \a time Time in seconds till the fade is complete
       \a color Color to which the screen should fade */

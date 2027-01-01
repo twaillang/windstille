@@ -25,6 +25,7 @@
 
 #include <glm/glm.hpp>
 
+#include <surf/color.hpp>
 #include <wstdisplay/blend.hpp>
 #include <wstdisplay/device.hpp>
 #include <wstdisplay/fwd.hpp>
@@ -133,6 +134,7 @@ public:
   bool is_valid() const;
 
   void set_blend(wstdisplay::Blend blend) { m_blend = blend; }
+  void set_color(surf::Color const& color) { m_color = color; }
 
 private:
 
@@ -164,6 +166,7 @@ private:
   Frame abort_at_frame;
 
   wstdisplay::Blend m_blend;
+  surf::Color m_color;
 
   /** One per mesh of the data, created on the first draw */
   std::vector<wstdisplay::Unique<wstdisplay::Mesh>> m_meshes;

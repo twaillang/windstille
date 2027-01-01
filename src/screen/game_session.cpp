@@ -44,6 +44,7 @@
 #include "hud/speech_manager.hpp"
 #include "objects/doll.hpp"
 #include "objects/player.hpp"
+#include "objects/spider.hpp"
 #include "screen/view.hpp"
 
 namespace windstille {
@@ -197,6 +198,25 @@ GameSessionImpl::draw(wstdisplay::Canvas& canvas)
                   wstdisplay::DrawParams()
                   .set_pos(geom::fpoint(15.0f + static_cast<float>(i) * 10.0f, 15.0f))
                   .set_color(color));
+    }
+
+    if (Spider::current() && Spider::current()->is_fighting())
+    {
+      int const boss_energy = Spider::current()->get_energy();
+      int const boss_max = Spider::current()->get_max_energy();
+      float const start_x = size.width() - 15.0f - static_cast<float>(boss_max) * 10.0f;
+      for (int i = 0; i < boss_max; ++i)
+      {
+        surf::Color const color = (i < boss_energy)
+          ? (Spider::current()->is_enraged()
+             ? surf::Color(1.0f, 0.25f, 0.15f, 1.0f)
+             : surf::Color(0.85f, 0.55f, 0.25f, 1.0f))
+          : surf::Color(0.4f, 0.4f, 0.4f, 0.4f);
+        canvas.draw(energy_bar,
+                    wstdisplay::DrawParams()
+                    .set_pos(geom::fpoint(start_x + static_cast<float>(i) * 10.0f, 15.0f))
+                    .set_color(color));
+      }
     }
   }
 
@@ -570,6 +590,12 @@ GameSession::set_cutscene_mode(bool t)
   {
     impl->cutscene_mode  = t;
   }
+}
+
+bool
+GameSession::is_cutscene() const
+{
+  return impl->cutscene_mode;
 }
 
 void

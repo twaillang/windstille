@@ -71,6 +71,7 @@ private:
   Pistol m_pistol;
   int m_energy;
   float m_hit_count;
+  float m_glue_time;
 
 public:
   Doll();
@@ -86,6 +87,8 @@ public:
   int get_energy() const { return m_energy; }
   int get_max_energy() const;
   void hit(int points);
+  void set_glued(float seconds);
+  bool is_glued() const { return m_glue_time > 0.0f; }
 
 private:
   void walk(glm::vec2 const& adv);

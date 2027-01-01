@@ -44,6 +44,9 @@
 #include "navigation/node.hpp"
 #include "screen/game_session.hpp"
 #include <wstdisplay/canvas.hpp>
+#include <wstdisplay/draw_params.hpp>
+#include <wstdisplay/surface.hpp>
+#include <wstdisplay/surface_manager.hpp>
 #include "sprite3d/manager.hpp"
 
 namespace windstille {
@@ -66,7 +69,8 @@ Doll::Doll() :
   m_aim(),
   m_pistol(),
   m_energy(MAX_ENERGY),
-  m_hit_count(0.0f)
+  m_hit_count(0.0f),
+  m_glue_time(0.0f)
 {
   m_sprite = g_app.sprite3d().create(Pathname("models/characters/jane/jane.wsprite"));
 
@@ -104,6 +108,24 @@ Doll::draw (SceneContext& sc)
     }
   }
 
+  if (m_glue_time > 0.0f)
+  {
+    wstdisplay::Canvas& canvas = sc.color();
+    wstdisplay::Canvas::Scope scope(canvas);
+    canvas.set_z(105.0f);
+    float const alpha = std::min(1.0f, m_glue_time * 1.5f);
+    surf::Color const web(0.82f, 0.92f, 0.65f, 0.75f * alpha);
+    wstdisplay::Surface const blob = g_app.surface().get(Pathname("images/particles/smoke2.png"));
+    canvas.draw(blob, wstdisplay::DrawParams()
+                .set_pos(geom::fpoint(m_pos.x - 42.0f, m_pos.y - 115.0f))
+                .set_scale(1.3f)
+                .set_color(surf::Color(0.80f, 0.92f, 0.62f, 0.6f * alpha)));
+    canvas.draw_line(geom::fpoint(m_pos.x - 32.0f, m_pos.y - 15.0f), geom::fpoint(m_pos.x + 30.0f, m_pos.y - 85.0f), web, 3.0f);
+    canvas.draw_line(geom::fpoint(m_pos.x + 28.0f, m_pos.y - 12.0f), geom::fpoint(m_pos.x - 28.0f, m_pos.y - 95.0f), web, 3.0f);
+    canvas.draw_line(geom::fpoint(m_pos.x - 26.0f, m_pos.y - 45.0f), geom::fpoint(m_pos.x + 26.0f, m_pos.y - 40.0f), web, 3.0f);
+    canvas.draw_line(geom::fpoint(m_pos.x - 22.0f, m_pos.y - 115.0f), geom::fpoint(m_pos.x + 22.0f, m_pos.y - 125.0f), web, 2.5f);
+  }
+
   if (Entity const* entity = find_useable_entity())
   {
     wstdisplay::Canvas::Scope scope(sc.highlight());
@@ -130,6 +152,7 @@ void
 Doll::update(wstinput::Controller const& controller, float delta)
 {
   m_hit_count = std::max(0.0f, m_hit_count - delta);
+  m_glue_time = std::max(0.0f, m_glue_time - delta);
 
   if (m_energy <= 0)
   {
@@ -140,6 +163,24 @@ Doll::update(wstinput::Controller const& controller, float delta)
                  controller.get_axis_state(Y_AXIS) * delta * 200.0f);
 
   update_aim(controller, delta);
+
+  if (m_glue_time > 0.0f)
+  {
+    if (m_state != kAiming && m_state != kFalling)
+    {
+      set_state_standing();
+    }
+    if (m_state == kFalling)
+    {
+      update_falling(controller, delta);
+    }
+    if (m_state != kAiming)
+    {
+      m_sprite.update(delta);
+    }
+    m_last_pos = m_pos;
+    return;
+  }
 
   switch(m_state)
   {
@@ -217,6 +258,12 @@ Doll::hit(int points)
       GameSession::current()->restart_sector();
     }
   }
+}
+
+void
+Doll::set_glued(float seconds)
+{
+  m_glue_time = std::max(m_glue_time, seconds);
 }
 
 void
