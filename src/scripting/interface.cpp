@@ -20,6 +20,7 @@
 
 #include <sstream>
 
+#include <prio/sexpr_reader_impl.hpp>
 #include <sexp/value.hpp>
 #include <sexp/io.hpp>
 
@@ -30,6 +31,7 @@
 #include "app/config.hpp"
 #include "app/sound_manager.hpp"
 #include "engine/camera.hpp"
+#include "engine/object_factory.hpp"
 #include "engine/sector.hpp"
 #include "engine/squirrel_thread.hpp"
 #include "font/fonts.hpp"
@@ -38,6 +40,7 @@
 #include "hud/pda.hpp"
 #include "hud/speech_manager.hpp"
 #include "screen/game_session.hpp"
+#include "util/file_reader.hpp"
 
 using namespace windstille;
 
@@ -354,9 +357,17 @@ SQInteger spawn_object(HSQUIRRELVM v)
 
     try
     {
-      assert(false && "spawn_object is broken");
-      //SExprFileReader reader(new sexp::Value::array(entries));
-      //Sector::current()->add_object(reader);
+      ReaderDocument const doc(std::make_unique<prio::SExprReaderDocumentImpl>(
+                                 sexp::Value::array(std::move(entries)), prio::ErrorHandler::THROW, std::nullopt));
+      GameObjectHandle const object = ObjectFactory::create(doc.get_root());
+      if (!object)
+      {
+        std::cerr << "Unknown object type in spawn_object: " << objname << "\n";
+      }
+      else
+      {
+        Sector::current()->add(object);
+      }
     }
     catch (std::exception& e)
     {
