@@ -33,6 +33,7 @@ private:
   glm::vec2 direction;
   bool   active;
   int    selection;
+  int    hover;
   float  grow;
   float  time;
 
@@ -59,6 +60,10 @@ public:
   void add(std::string const& topic, std::string const& text);
   int  get_selection() const;
   void show();
+
+private:
+  geom::frect get_choice_rect(int choice) const;
+  int get_choice_at(glm::vec2 const& point) const;
 };
 
 } // namespace windstille

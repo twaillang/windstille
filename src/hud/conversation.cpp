@@ -39,6 +39,7 @@ Conversation::Conversation() :
   direction(0.0f, 0.0f),
   active(false),
   selection(),
+  hover(-1),
   grow(),
   time(0),
   choices()
@@ -69,6 +70,32 @@ Conversation::add(std::string const& topic, std::string const& text)
   }
 }
 
+geom::frect
+Conversation::get_choice_rect(int choice) const
+{
+  float const segment = 360.0f / static_cast<float>(choices.size());
+  float const distance = 160.0f;
+  glm::vec2 const offset = glm::rotate(glm::vec2(0.0f, 1.0f),
+                                       glm::radians(segment * static_cast<float>(choice)) - glm::half_pi<float>());
+  glm::vec2 const textpos = pos + glm::vec2(0, 16.0f);
+  geom::fsize const size(static_cast<float>(g_app.fonts().vera20->get_width(choices[choice].topic)) + 40.0f,
+                         static_cast<float>(g_app.fonts().vera20->get_height()) + 25.0f);
+  return geom::frect(textpos + distance * offset - glm::vec2(size.width()/2, size.height() - 15), size);
+}
+
+int
+Conversation::get_choice_at(glm::vec2 const& point) const
+{
+  for (int i = 0; i < static_cast<int>(choices.size()); ++i)
+  {
+    if (geom::contains(get_choice_rect(i), geom::fpoint(point)))
+    {
+      return i;
+    }
+  }
+  return -1;
+}
+
 void
 Conversation::draw(wstdisplay::Canvas& canvas)
 {
@@ -91,9 +118,7 @@ Conversation::draw(wstdisplay::Canvas& canvas)
 
     glm::vec2 textpos = pos + glm::vec2(0, 16.0f);
     // FIXME: Doesn't handle multi line text
-    geom::fsize size(static_cast<float>(g_app.fonts().vera20->get_width(choices[i].topic)) + 40.0f,
-               static_cast<float>(g_app.fonts().vera20->get_height()) + 25.0f);
-    geom::frect  rect(textpos + distance * offset - glm::vec2(size.width()/2, size.height() - 15), size);
+    geom::frect  rect = get_choice_rect(i);
 
     if (i == selection)
     {
@@ -140,12 +165,30 @@ Conversation::update(float delta, wstinput::Controller const& controller)
 
   grow = fabsf(sinf(time * 3.0f)) * 4.0f;
 
+  bool clicked = false;
+  for (auto const& event : controller.get_events())
+  {
+    bool const moved = event.type == wstinput::POINTER_EVENT;
+    bool const pressed = event.type == wstinput::BUTTON_EVENT && event.button.name == POINTER_BUTTON && event.button.down;
+    if (moved || pressed)
+    {
+      hover = get_choice_at(glm::vec2(controller.get_pointer_state(POINTER_X),
+                                      controller.get_pointer_state(POINTER_Y)));
+      clicked = clicked || (pressed && hover != -1);
+    }
+  }
+
   direction = glm::vec2(controller.get_axis_state(X_AXIS),
                        controller.get_axis_state(Y_AXIS));
 
-  if (fabsf(controller.get_axis_state(X_AXIS)) > 0.3f ||
-      fabsf(controller.get_axis_state(Y_AXIS)) > 0.3f)
+  if (clicked)
   {
+    selection = hover;
+  }
+  else if (fabsf(controller.get_axis_state(X_AXIS)) > 0.3f ||
+           fabsf(controller.get_axis_state(Y_AXIS)) > 0.3f)
+  {
+    hover = -1;
     float segment = 360.0f / static_cast<float>(choices.size());
     float angle = glm::degrees(glm::wrapAngle(atan2f(direction.y, direction.x) + glm::half_pi<float>() + glm::radians(segment/2.0f)));
 
@@ -161,12 +204,13 @@ Conversation::update(float delta, wstinput::Controller const& controller)
   }
   else
   {
-    selection = -1;
+    selection = hover;
   }
 
-  if (controller.button_was_pressed(OK_BUTTON) && selection != -1)
+  if ((clicked || controller.button_was_pressed(OK_BUTTON)) && selection != -1)
   {
     active = false;
+    hover = -1;
     GameSession::current()->get_pda().add_dialog("Jane",
                                                  choices[selection].topic + " - " +
                                                  choices[selection].text);

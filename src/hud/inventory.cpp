@@ -67,6 +67,9 @@ public:
   void update(float delta, wstinput::Controller const& controller);
   void draw(wstdisplay::Canvas& canvas);
 
+  glm::vec2 get_slot_pos(int slot_index) const;
+  bool handle_pointer(wstinput::Controller const& controller);
+
   void incr_current_item() {
     if (current_item == int(items.size()) - 1)
       current_item = 0;
@@ -102,18 +105,54 @@ Inventory::~Inventory()
 {
 }
 
+glm::vec2
+InventoryImpl::get_slot_pos(int slot_index) const
+{
+  float const step_angle = glm::two_pi<float>() / static_cast<float>(items.size());
+  return glm::vec2(400, 300) + glm::rotate(glm::vec2(128.0f, 0.0f),
+                                           step_angle * static_cast<float>(slot_index) - glm::half_pi<float>() + add_angle);
+}
+
+bool
+InventoryImpl::handle_pointer(wstinput::Controller const& controller)
+{
+  for (auto const& event : controller.get_events())
+  {
+    if (event.type == wstinput::BALL_EVENT && event.axis.name == POINTER_WHEEL)
+    {
+      moving = (event.axis.pos > 0.0f) ? 1 : -1;
+    }
+    else if (event.type == wstinput::BUTTON_EVENT && event.button.name == POINTER_BUTTON && event.button.down)
+    {
+      glm::vec2 const pointer(controller.get_pointer_state(POINTER_X), controller.get_pointer_state(POINTER_Y));
+      int const num_items = static_cast<int>(items.size());
+      for (int i = 0; i < num_items; ++i)
+      {
+        if (glm::distance(get_slot_pos(i), pointer) < 32.0f)
+        {
+          if (i == 0)
+          {
+            return true;
+          }
+          else
+          {
+            moving = (i <= num_items / 2) ? -1 : 1;
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return controller.button_was_pressed(POINTER_BACK_BUTTON);
+}
+
 void
 InventoryImpl::draw(wstdisplay::Canvas& canvas)
 {
-  glm::vec2 pos = glm::vec2(400, 300);
-
-  int num_items = static_cast<int>(items.size());
-  float step_angle = glm::two_pi<float>() / static_cast<float>(num_items);
-
   for(int i = 0; i < int(items.size()); ++i)
   {
     InventoryItem const& item = items[(i+current_item) % items.size()];
-    glm::vec2 draw_pos = pos + glm::rotate(glm::vec2(128.0f, 0.0f), step_angle * static_cast<float>(i) - glm::half_pi<float>() + add_angle);
+    glm::vec2 draw_pos = get_slot_pos(i);
 
     if (i == 0 && moving == 0)
     {
@@ -188,7 +227,8 @@ InventoryImpl::update(float delta, wstinput::Controller const& controller)
 
   if (moving == 0)
   {
-    if (controller.button_was_pressed(OK_BUTTON) ||
+    if (handle_pointer(controller) ||
+        controller.button_was_pressed(OK_BUTTON) ||
         controller.button_was_pressed(CANCEL_BUTTON) ||
         controller.button_was_pressed(INVENTORY_BUTTON))
     {

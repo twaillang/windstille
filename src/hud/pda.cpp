@@ -30,6 +30,7 @@
 #include "app/controller_def.hpp"
 #include "font/fonts.hpp"
 #include "hud/pda.hpp"
+#include "screen/game_session.hpp"
 #include "sprite2d/manager.hpp"
 #include "util/pathname.hpp"
 
@@ -100,7 +101,24 @@ PDA::update(float delta, wstinput::Controller const& controller)
 
   for(auto i = events.begin(); i != events.end(); ++i)
   {
-    if (i->type == wstinput::BUTTON_EVENT)
+    if (i->type == wstinput::BALL_EVENT && i->axis.name == POINTER_WHEEL)
+    {
+      text_area->set_scroll_offset(text_area->get_scroll_offset() - 48.0f * i->axis.pos);
+    }
+    else if (i->type == wstinput::BUTTON_EVENT && i->button.name == POINTER_BUTTON && i->button.down)
+    {
+      geom::fpoint const pointer(controller.get_pointer_state(POINTER_X), controller.get_pointer_state(POINTER_Y));
+      geom::frect const header = ui_area->get_rect();
+      if (geom::contains(header, pointer) && pointer.y() < text_area->get_rect().top() - 8.0f)
+      {
+        state = (state == PDA_OBJECTIVES) ? PDA_DIALOGS : PDA_OBJECTIVES;
+      }
+    }
+    else if (i->type == wstinput::BUTTON_EVENT && i->button.name == POINTER_BACK_BUTTON && i->button.down)
+    {
+      GameSession::current()->set_control_state(GameSession::GAME);
+    }
+    else if (i->type == wstinput::BUTTON_EVENT)
     {
       if (i->axis.name == MENU_LEFT_BUTTON && i->button.down)
       {

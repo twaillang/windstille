@@ -140,7 +140,7 @@ DialogManager::update(float delta, wstinput::Controller const& controller)
   {
     if ((*i).type == wstinput::BUTTON_EVENT)
     {
-      if ((*i).button.name == OK_BUTTON && (*i).button.down)
+      if (((*i).button.name == OK_BUTTON || (*i).button.name == POINTER_BUTTON) && (*i).button.down)
       {
         if (text_area->is_progress_complete())
         {

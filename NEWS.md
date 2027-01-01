@@ -6,6 +6,7 @@ Windstille 0.4.0
  - start the player at the spawnpoint that levels name
  - record videos with --record-video FILE or F5, needs ffmpeg
  - record input with --record FILE and play it back with --play FILE
+ - use the menus, conversations, PDA and inventory with the mouse
 
 
 Windstille 0.3.1
