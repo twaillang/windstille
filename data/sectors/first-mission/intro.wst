@@ -5,6 +5,7 @@
   (init-script "intro.nut")
   (music "music/silence_wip.ogg")
   (music-loop #t)
+  (armed #f)
   (navigation
     (nodes)
     (edges))

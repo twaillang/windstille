@@ -23,6 +23,8 @@
 
 #include <glm/glm.hpp>
 #include "engine/game_object.hpp"
+#include "objects/aim.hpp"
+#include "objects/pistol.hpp"
 #include "sprite3d/sprite3d.hpp"
 #include "util/currenton.hpp"
 
@@ -52,6 +54,7 @@ private:
     kStanding,
     kDucking,
     kRolling,
+    kAiming,
     kListing,
     kSwinging,
     kClimbing,
@@ -64,6 +67,8 @@ private:
   glm::vec2 m_last_pos;
   std::unique_ptr<EdgePosition> m_edge_position;
   State m_state;
+  Aim m_aim;
+  Pistol m_pistol;
 
 public:
   Doll();
@@ -75,9 +80,12 @@ public:
 
   glm::vec2 get_pos() const { return m_pos; }
   void set_pos(glm::vec2 const& pos);
+  void set_armed(bool armed) { m_aim.set_enabled(armed); }
 
 private:
   void walk(glm::vec2 const& adv);
+  glm::vec2 get_hand_pos() const;
+  void update_aim(wstinput::Controller const& controller, float delta);
 
   Entity* find_useable_entity() const;
 

@@ -23,6 +23,8 @@
 #include <cmath>
 #include <iostream>
 
+#include <algorithm>
+
 #include <glm/glm.hpp>
 #include <glm/ext.hpp>
 #include <glm/gtx/projection.hpp>
@@ -45,13 +47,22 @@
 
 namespace windstille {
 
+namespace {
+
+float const SHOULDER_HEIGHT = 175.0f;
+float const MUZZLE_DISTANCE = 36.0f;
+
+}
+
 Doll::Doll() :
   m_sprite(),
   m_velocity(),
   m_pos(200, 600),
   m_last_pos(m_pos),
   m_edge_position(),
-  m_state(kNoState)
+  m_state(kNoState),
+  m_aim(),
+  m_pistol()
 {
   m_sprite = g_app.sprite3d().create(Pathname("models/characters/jane/jane.wsprite"));
 
@@ -78,6 +89,11 @@ Doll::draw (SceneContext& sc)
     canvas.translate(m_pos.x, m_pos.y);
     canvas.scale(2.0f, 2.0f);
     m_sprite.draw(canvas, glm::vec2(0.0f, 0.0f), 100.0f);
+  }
+
+  if (m_state == kAiming)
+  {
+    m_pistol.draw(sc, get_hand_pos(), m_aim.get_direction(), 2.0f);
   }
 
   if (Entity const* entity = find_useable_entity())
@@ -108,8 +124,11 @@ Doll::update(wstinput::Controller const& controller, float delta)
   glm::vec2 stick(controller.get_axis_state(X_AXIS) * delta * 200.0f,
                  controller.get_axis_state(Y_AXIS) * delta * 200.0f);
 
+  update_aim(controller, delta);
+
   switch(m_state)
   {
+    case kAiming:   break;
     case kFalling:  update_falling(controller, delta);  break;
     case kWalking:  update_walking(controller, delta);  break;
     case kRunning:  update_running(controller, delta);  break;
@@ -123,8 +142,45 @@ Doll::update(wstinput::Controller const& controller, float delta)
     case kNoState:  break;
   }
 
-  m_sprite.update(delta);
+  if (m_state != kAiming)
+  {
+    m_sprite.update(delta);
+  }
   m_last_pos = m_pos;
+}
+
+glm::vec2
+Doll::get_hand_pos() const
+{
+  glm::vec4 const hand = m_sprite.get_attachment_point_matrix(m_sprite.get_attachment_point_id("Weapon"))[3];
+  return m_pos + 2.0f * glm::vec2(hand.x, hand.y);
+}
+
+void
+Doll::update_aim(wstinput::Controller const& controller, float delta)
+{
+  m_pistol.update(delta);
+
+  if (m_state != kStanding && m_state != kWalking && m_state != kRunning &&
+      m_state != kDucking && m_state != kAiming)
+  {
+    return;
+  }
+
+  m_aim.update(controller, m_pos + glm::vec2(0.0f, -SHOULDER_HEIGHT), m_sprite.get_rot(), delta);
+
+  if (m_aim.is_active())
+  {
+    m_state = kAiming;
+    float const pose = 3.0f + std::min(0.0f, m_aim.get_elevation()) / glm::radians(50.0f) * 0.8f;
+    m_sprite.set_pose("PullGun", pose, m_aim.is_east());
+    m_pistol.fire(get_hand_pos() + m_aim.get_direction() * MUZZLE_DISTANCE, m_aim.get_direction());
+  }
+  else if (m_state == kAiming)
+  {
+    set_state_standing();
+    m_sprite.set_rot(m_aim.is_east());
+  }
 }
 
 void

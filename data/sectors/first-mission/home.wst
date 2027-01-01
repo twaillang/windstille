@@ -3,6 +3,7 @@
   (ambient-color 0.1 0.1 0.1)  (name   "")
   (music "music/Windstille_Ralph_Weinert.ogg")
   (music-loop #t)
+  (armed #f)
   (init-script "home.nut")
   (spawnpoint
     (pos 200 240))

@@ -43,6 +43,7 @@ private:
 
 public:
   SparkDrawer(ReaderMapping const& props);
+  SparkDrawer(surf::Color const& color, float width);
 
   void draw(wstdisplay::Canvas& canvas, ParticleSystem const& psys) const override;
 };

@@ -37,6 +37,8 @@ private:
   Sprite highlight;
 
   bool direction_left;
+  int m_energy;
+  float m_die_time;
   enum { WALKING, FALLING, DYING } state;
 public:
   Hedgehog(ReaderMapping const& props);
@@ -44,6 +46,8 @@ public:
 
   void draw(SceneContext& gc) override;
   void update(float delta) override;
+  std::optional<glm::vec2> get_target() const override;
+  bool on_shot(glm::vec2 const& shot_pos, int damage) override;
   void die();
 };
 

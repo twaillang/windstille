@@ -33,6 +33,8 @@ SpiderMine::SpiderMine(ReaderMapping const& props) :
   initial_position(),
   walk_speed(160),
   jump_time(0.0),
+  m_energy(2),
+  m_explode_time(0.0f),
   state(WAIT)
 {
   props.read("name", name);
@@ -52,8 +54,9 @@ SpiderMine::update(float delta)
 {
   if (state == EXPLODE)
   {
+    m_explode_time += delta;
     explode.update(delta);
-    if (explode.is_finished())
+    if (m_explode_time >= 0.6f || explode.is_finished())
       remove();
   }
   else
@@ -161,6 +164,50 @@ void
 SpiderMine::die()
 {
   state = EXPLODE;
+  m_explode_time = 0.0f;
+  velocity = glm::vec2(0.0f, 0.0f);
+}
+
+std::optional<glm::vec2>
+SpiderMine::get_target() const
+{
+  if (state == EXPLODE)
+  {
+    return std::nullopt;
+  }
+  else
+  {
+    glm::vec2 const origin = pos + sprite.get_offset();
+    return origin + glm::vec2(sprite.get_width(), sprite.get_height()) * 0.5f;
+  }
+}
+
+bool
+SpiderMine::on_shot(glm::vec2 const& shot_pos, int damage)
+{
+  if (state == EXPLODE)
+  {
+    return false;
+  }
+  else
+  {
+    glm::vec2 const origin = pos + sprite.get_offset();
+    float const pad = 4.0f;
+    if (shot_pos.x >= origin.x - pad && shot_pos.x <= origin.x + sprite.get_width() + pad &&
+        shot_pos.y >= origin.y - pad && shot_pos.y <= origin.y + sprite.get_height() + pad)
+    {
+      m_energy -= damage;
+      if (m_energy <= 0)
+      {
+        die();
+      }
+      return true;
+    }
+    else
+    {
+      return false;
+    }
+  }
 }
 
 } // namespace windstille

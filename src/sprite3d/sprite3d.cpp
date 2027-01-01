@@ -18,6 +18,7 @@
 
 #include "sprite3d/sprite3d.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtx/quaternion.hpp>
@@ -125,6 +126,29 @@ Sprite3D::set_action(std::string const& actionname, float speed)
   next_frame.rot = frame2.rot;
 
   next_action.action = nullptr;
+  actions_switched = false;
+}
+
+void
+Sprite3D::set_pose(std::string const& name, float frame, bool rot)
+{
+  assert(data);
+  sprite3d::Action const& action = data->get_action(name);
+  int const last = static_cast<int>(action.frames.size()) - 1;
+  float const pos = std::clamp(frame, 0.0f, static_cast<float>(last));
+
+  frame1.action = &action;
+  frame1.frame = static_cast<int>(pos);
+  frame1.rot = rot;
+  frame1.speed = 1.0f;
+  frame2 = frame1;
+  frame2.frame = std::min(frame1.frame + 1, last);
+  blend_time = pos - static_cast<float>(frame1.frame);
+
+  next_frame.action = nullptr;
+  next_frame.rot = rot;
+  next_action.action = nullptr;
+  abort_at_frame.action = nullptr;
   actions_switched = false;
 }
 

@@ -29,10 +29,12 @@ namespace windstille {
 
 Hedgehog::Hedgehog(ReaderMapping const& props) :
   sprite(g_app.sprite().create(Pathname("images/hedgehog.sprite"))),
-  die_sprite(g_app.sprite().create(Pathname("images/hedgehog_die1.sprite"))),
+  die_sprite(g_app.sprite().create(Pathname("images/hedgehog_die.sprite"))),
   light(g_app.sprite().create(Pathname("images/hedgehog_light.sprite"))),
   highlight(g_app.sprite().create(Pathname("images/hedgehog_highlight.sprite"))),
   direction_left(false),
+  m_energy(2),
+  m_die_time(0.0f),
   state(WALKING)
 {
   props.read("name", name);
@@ -72,9 +74,11 @@ Hedgehog::update(float delta)
 {
   if (state == DYING)
   {
-    if (die_sprite.is_finished())
+    m_die_time += delta;
+    if (m_die_time >= 0.5f || die_sprite.is_finished())
       remove();
     die_sprite.update(delta);
+    return;
   }
   else
   {
@@ -123,6 +127,49 @@ void
 Hedgehog::die()
 {
   state = DYING;
+  m_die_time = 0.0f;
+}
+
+std::optional<glm::vec2>
+Hedgehog::get_target() const
+{
+  if (state == DYING)
+  {
+    return std::nullopt;
+  }
+  else
+  {
+    glm::vec2 const origin = pos + sprite.get_offset();
+    return origin + glm::vec2(sprite.get_width(), sprite.get_height()) * 0.5f;
+  }
+}
+
+bool
+Hedgehog::on_shot(glm::vec2 const& shot_pos, int damage)
+{
+  if (state == DYING)
+  {
+    return false;
+  }
+  else
+  {
+    glm::vec2 const origin = pos + sprite.get_offset();
+    float const pad = 4.0f;
+    if (shot_pos.x >= origin.x - pad && shot_pos.x <= origin.x + sprite.get_width() + pad &&
+        shot_pos.y >= origin.y - pad && shot_pos.y <= origin.y + sprite.get_height() + pad)
+    {
+      m_energy -= damage;
+      if (m_energy <= 0)
+      {
+        die();
+      }
+      return true;
+    }
+    else
+    {
+      return false;
+    }
+  }
 }
 
 } // namespace windstille

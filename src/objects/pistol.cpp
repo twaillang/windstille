@@ -16,18 +16,36 @@
 **  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
+#include <cmath>
+#include <memory>
+
+#include <glm/ext.hpp>
+
+#include <wstdisplay/canvas.hpp>
+
 #include "app/app.hpp"
 
 #include "display/scene_context.hpp"
+#include "engine/sector.hpp"
 #include "objects/laser_pointer.hpp"
 #include "objects/pistol.hpp"
+#include "objects/shot.hpp"
 #include "util/pathname.hpp"
 #include "sprite3d/manager.hpp"
 
 namespace windstille {
 
+namespace {
+
+float const RELOAD_TIME = 0.35f;
+int const DAMAGE = 1;
+
+}
+
 Pistol::Pistol() :
   sprite(g_app.sprite3d().create(Pathname("models/objects/pistol/pistol.wsprite"))),
+  m_reload_time(0.0f),
   laser_pointer(new LaserPointer())
 {
 }
@@ -47,17 +65,38 @@ Pistol::draw(SceneContext& sc)
 }
 
 void
+Pistol::draw(SceneContext& sc, glm::vec2 const& pos, glm::vec2 const& direction, float scale)
+{
+  bool const east = direction.x >= 0.0f;
+  float const angle = glm::degrees(std::atan2(direction.y, std::abs(direction.x)));
+
+  wstdisplay::Canvas& canvas = sc.color();
+  wstdisplay::Canvas::Scope scope(canvas);
+  canvas.translate(pos.x, pos.y);
+  canvas.rotate(east ? angle : -angle);
+  canvas.scale(scale, scale);
+  sprite.draw(canvas, glm::vec2(0.0f, 0.0f), 101.0f,
+              glm::rotate(glm::mat4(1.0f), glm::radians(east ? 180.0f : 0.0f), glm::vec3(0.0f, 1.0f, 0.0f)));
+}
+
+void
 Pistol::update(float delta)
 {
   if(laser_pointer)
     laser_pointer->update(delta);
 
   sprite.update(delta);
+  m_reload_time = std::max(0.0f, m_reload_time - delta);
 }
 
 void
-Pistol::fire(bool )
+Pistol::fire(glm::vec2 const& pos, glm::vec2 const& direction)
 {
+  if (m_reload_time <= 0.0f)
+  {
+    m_reload_time = RELOAD_TIME;
+    Sector::current()->add(std::make_shared<Shot>(pos, direction, DAMAGE));
+  }
 }
 
 } // namespace windstille

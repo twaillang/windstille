@@ -19,6 +19,8 @@
 #ifndef HEADER_WINDSTILLE_ENGINE_ENTITY_HPP
 #define HEADER_WINDSTILLE_ENGINE_ENTITY_HPP
 
+#include <optional>
+
 #include <wstsystem/signal.hpp>
 
 #include "properties/properties.hpp"
@@ -61,6 +63,9 @@ public:
   /** Returns true if the entity is useable by the player */
   virtual bool is_useable() const { return useable; }
   std::string get_use_verb() const { return use_verb; }
+
+  virtual std::optional<glm::vec2> get_target() const { return std::nullopt; }
+  virtual bool on_shot(glm::vec2 const&, int) { return false; }
 
   /** Makes the objects (un)usable for the player */
   void set_useable(bool t) { useable = t; }

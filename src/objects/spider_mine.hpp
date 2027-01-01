@@ -35,6 +35,8 @@ private:
   glm::vec2 initial_position;
   float walk_speed;
   float jump_time;
+  int m_energy;
+  float m_explode_time;
   enum { WAIT, ATTACK, RETURN, JUMP, EXPLODE } state;
 
 protected:
@@ -46,6 +48,8 @@ public:
 
   void update(float delta) override;
   void draw (SceneContext& sc) override;
+  std::optional<glm::vec2> get_target() const override;
+  bool on_shot(glm::vec2 const& shot_pos, int damage) override;
   void die();
 };
 

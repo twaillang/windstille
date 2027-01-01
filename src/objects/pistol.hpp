@@ -32,6 +32,7 @@ class Pistol : public Weapon
 {
 private:
   Sprite3D sprite;
+  float m_reload_time;
   //LaserPointer* laser_pointer;
 
 public:
@@ -41,9 +42,10 @@ public:
   ~Pistol() override;
 
   void draw(SceneContext& context) override;
+  void draw(SceneContext& context, glm::vec2 const& pos, glm::vec2 const& direction, float scale);
   void update(float delta) override;
 
-  void fire(bool enable) override;
+  void fire(glm::vec2 const& pos, glm::vec2 const& direction) override;
 
 private:
   Pistol(Pistol const&);

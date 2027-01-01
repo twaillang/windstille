@@ -36,6 +36,13 @@ SparkDrawer::SparkDrawer(ReaderMapping const& props)
   props.read("width", width);
 }
 
+SparkDrawer::SparkDrawer(surf::Color const& color_, float width_)
+  : color(color_),
+    width(width_),
+    m_vertices()
+{
+}
+
 void
 SparkDrawer::draw(wstdisplay::Canvas& canvas, ParticleSystem const& psys) const
 {

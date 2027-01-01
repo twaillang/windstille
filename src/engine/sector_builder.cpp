@@ -100,6 +100,12 @@ SectorBuilder::parse_body(ReaderMapping const& reader)
     m_sector.set_music_loop(music_loop);
   }
 
+  bool armed = true;
+  if (reader.read("armed", armed))
+  {
+    m_sector.set_armed(armed);
+  }
+
   surf::Color ambient_light;
   if (reader.read("ambient-color", ambient_light))
   {

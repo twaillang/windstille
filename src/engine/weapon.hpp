@@ -19,6 +19,8 @@
 #ifndef HEADER_WINDSTILLE_ENGINE_WEAPON_HPP
 #define HEADER_WINDSTILLE_ENGINE_WEAPON_HPP
 
+#include <glm/glm.hpp>
+
 namespace windstille {
 
 class SceneContext;
@@ -36,7 +38,7 @@ public:
   virtual void draw(SceneContext& context) = 0;
   virtual void update(float delta) = 0;
 
-  virtual void fire(bool enable) = 0;
+  virtual void fire(glm::vec2 const& pos, glm::vec2 const& direction) = 0;
 };
 
 } // namespace windstille

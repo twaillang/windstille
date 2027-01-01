@@ -20,7 +20,10 @@
 
 #include "display/scene_context.hpp"
 
+#include <algorithm>
 #include <functional>
+
+#include <glm/ext.hpp>
 
 #include <geom/point.hpp>
 
@@ -47,6 +50,8 @@ namespace windstille {
 static const int MAX_ENERGY = 16;
 static const float WALK_SPEED = 100.0;
 static const float RUN_SPEED = 256.0;
+static const float SHOULDER_HEIGHT = 88.0f;
+static const float MUZZLE_DISTANCE = 18.0f;
 
 Player::Player () :
   m_sprite(),
@@ -58,6 +63,7 @@ Player::Player () :
   laser_pointer(),
   contact(),
   weapon(),
+  m_aim(),
   state(STAND),
   jump_foot(),
   reload_time(),
@@ -121,13 +127,10 @@ Player::draw (SceneContext& sc)
     sc.highlight().draw_text(*g_app.fonts().ttffont, geom::fpoint(obj->get_pos().x, obj->get_pos().y - 150), use_str);
   }
 
-  // Draw weapon at the 'Weapon' attachment point
-  Sprite3D::PointID id = m_sprite.get_attachment_point_id("Weapon");
-  sc.save();
-  sc.translate(pos.x, pos.y);
-  sc.mult_transform(flatten(m_sprite.get_attachment_point_matrix(id)));
-  weapon->draw(sc);
-  sc.restore();
+  if (state == AIMING)
+  {
+    static_cast<Pistol*>(weapon.get())->draw(sc, get_hand_pos(), m_aim.get_direction(), 1.0f);
+  }
 
   if (laser_pointer->is_active())
   {
@@ -193,8 +196,12 @@ Player::update(wstinput::Controller const& controller, float delta)
 
     if (GameSession::current()->is_active())
     {
+      update_aim(controller, delta);
+
       switch(state)
       {
+        case AIMING:
+          break;
         case STAND:
         case WALK:
           update_walk_stand(controller);
@@ -251,7 +258,10 @@ Player::update(wstinput::Controller const& controller, float delta)
     // fall down
     velocity.y += GRAVITY * delta;
 
-    m_sprite.update(delta);
+    if (state != AIMING)
+    {
+      m_sprite.update(delta);
+    }
 
     c_object->set_velocity (velocity);
 
@@ -391,22 +401,6 @@ Player::update_stand(wstinput::Controller const& controller)
       && controller.get_axis_state(Y_AXIS) > 0.5f)
   {
     set_jump_up_begin();
-  }
-  else if (controller.button_was_pressed(AIM_BUTTON))
-  {
-    if ((false))
-    {
-      // TODO remove me later, just here for testing
-      std::shared_ptr<Grenade> grenade(new Grenade());
-      grenade->set_pos(get_pos() + glm::vec2(50, -300));
-      grenade->set_velocity(glm::vec2(20, -10));
-      Sector::current()->add(grenade);
-    }
-    else
-    {
-      m_sprite.set_action("PullGun");
-      state = PULL_GUN;
-    }
   }
   else if (controller.get_axis_state(X_AXIS) < -0.5f)
   {
@@ -778,6 +772,48 @@ Player::update_pull_gun(wstinput::Controller const& controller)
   {
     m_sprite.set_next_action("Stand");
     state = STAND;
+  }
+}
+
+glm::vec2
+Player::get_hand_pos() const
+{
+  glm::vec4 const hand = m_sprite.get_attachment_point_matrix(m_sprite.get_attachment_point_id("Weapon"))[3];
+  return pos + glm::vec2(hand.x, hand.y);
+}
+
+void
+Player::update_aim(wstinput::Controller const& controller, float delta)
+{
+  if (state != STAND && state != WALK && state != RUN &&
+      state != DUCKING && state != DUCKED && state != PULL_GUN &&
+      state != AIMING)
+  {
+    return;
+  }
+
+  m_aim.update(controller, pos + glm::vec2(0.0f, -SHOULDER_HEIGHT), m_sprite.get_rot(), delta);
+
+  if (m_aim.is_active())
+  {
+    if (state == WALK)
+    {
+      leave_walk();
+    }
+    else if (state == RUN)
+    {
+      leave_run();
+    }
+    velocity.x = 0.0f;
+    state = AIMING;
+    float const pose = 3.0f + std::min(0.0f, m_aim.get_elevation()) / glm::radians(50.0f) * 0.8f;
+    m_sprite.set_pose("PullGun", pose, m_aim.is_east());
+    weapon->fire(get_hand_pos() + m_aim.get_direction() * MUZZLE_DISTANCE, m_aim.get_direction());
+  }
+  else if (state == AIMING)
+  {
+    set_stand();
+    m_sprite.set_rot(m_aim.is_east());
   }
 }
 

@@ -44,6 +44,7 @@ Sector::Sector(Pathname const& arg_filename) :
   name(),
   music(),
   music_loop(false),
+  m_armed(true),
   init_script(),
   spawnpoint(),
   vm(),
@@ -66,6 +67,7 @@ Sector::Sector(Pathname const& arg_filename) :
     // Spawn the Player
     player.reset(new Player());
     player->set_pos(spawnpoint.value_or(glm::vec2(300,200)));
+    player->set_armed(m_armed);
     add(player);
   }
   else
@@ -75,6 +77,7 @@ Sector::Sector(Pathname const& arg_filename) :
     {
       doll->set_pos(*spawnpoint);
     }
+    doll->set_armed(m_armed);
     add(doll);
   }
 }
@@ -278,6 +281,13 @@ void
 Sector::set_music_loop(bool loop)
 {
   music_loop = loop;
+}
+
+
+void
+Sector::set_armed(bool armed)
+{
+  m_armed = armed;
 }
 
 

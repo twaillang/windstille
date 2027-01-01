@@ -73,6 +73,8 @@ public:
    */
   void set_action(std::string const& name, float speed = 1.0);
 
+  void set_pose(std::string const& name, float frame, bool rot);
+
   /**
    * Return the name of the currently active action
    */

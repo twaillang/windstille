@@ -24,6 +24,7 @@
 #include "app/globals.hpp"
 #include <wstdisplay/surface.hpp>
 #include "engine/entity.hpp"
+#include "objects/aim.hpp"
 #include <glm/glm.hpp>
 #include "sprite2d/sprite.hpp"
 #include "sprite3d/sprite3d.hpp"
@@ -57,6 +58,7 @@ private:
   LaserPointer* laser_pointer;
   Contact* contact;
   std::unique_ptr<Weapon> weapon;
+  Aim m_aim;
 
 public:
   enum State
@@ -69,6 +71,7 @@ public:
     ACCELERATE,
     RUN,
     PULL_GUN,
+    AIMING,
     SLOWDOWN,
     STAND_TO_LISTEN,
     LISTEN,
@@ -118,6 +121,7 @@ public:
   Entity* find_useable_entity();
 
   void set_pos(glm::vec2 pos) override;
+  void set_armed(bool armed) { m_aim.set_enabled(armed); }
 
 private:
   /*
@@ -145,7 +149,9 @@ private:
   void update_jump_up_begin(wstinput::Controller const& controller);
   void update_jump_up_land(wstinput::Controller const& controller);
   void update_pull_gun(wstinput::Controller const& controller);
+  void update_aim(wstinput::Controller const& controller, float delta);
   void update_stairs(wstinput::Controller const& controller, float delta);
+  glm::vec2 get_hand_pos() const;
 
   void leave_run();
   void leave_walk();
