@@ -401,6 +401,7 @@ if(NOT EMSCRIPTEN AND NOT WINDSTILLE_EMSCRIPTEN AND NOT CMAKE_CROSSCOMPILING)
     data/fonts/*.ttf
     data/images/*.png
     data/images/*/*.png
+    data/images/*/*.jpg
     data/images/*/*/*.png)
 
   foreach(SOURCE ${WINDSTILLE_DATA_FILES})

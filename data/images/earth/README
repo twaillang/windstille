@@ -1,0 +1,26 @@
+earth_color.jpg, earth_surface.jpg, earth_night.jpg
+  Title: Blue Marble and Black Marble Earth maps (2k_earth_color.jpeg,
+         2k_earth_clouds.jpeg, 2k_earth_specular.jpeg, 2k_earth_bump.jpg,
+         2k_earth_night.jpeg)
+  Author: NASA Visible Earth (sourced via jsulpis/realtime-planet-shader)
+  Source: https://visibleearth.nasa.gov/collection/1484/blue-marble
+          https://github.com/jsulpis/realtime-planet-shader
+  License: Public Domain (NASA)
+  Edits: packed clouds, specular and bump channels into RGB earth_surface.jpg
+         (4:4:4 JPEG); saved 2048x1024 color and night maps as JPEGs.
+
+earth_stars.jpg
+  Title: Stars + Milky Way (4k_stars.jpg)
+  Author: Solar System Scope (sourced via jsulpis/realtime-planet-shader)
+  Source: https://www.solarsystemscope.com/textures/
+          https://github.com/jsulpis/realtime-planet-shader
+  License: CC-BY 4.0
+  Edits: downscaled from 4096x2048 to 2048x1024 JPEG for GLES 2.0 compatibility.
+
+data/shader/earth.frag
+  Title: Realtime planet shader (earth.fragment.glsl)
+  Author: Julien Sulpis
+  Source: https://github.com/jsulpis/realtime-planet-shader
+  License: GPL-3.0
+  Edits: ported to GLSL ES 1.00 for wstdisplay, added 3D latitude/longitude
+         geolocation rotation, orbital zoom/arc and packed surface map sampling.

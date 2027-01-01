@@ -47,3 +47,11 @@ step_stone_1.wav .. step_stone_4.wav
   Source: https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
   License: CC0 1.0
   Edits: converted to 44.1 kHz mono WAV, band-limited, trimmed and normalized.
+
+pan_swoop.wav, pan_swoop_long.wav
+  Title: Whoosh 1, Whoosh 2 (whoosh1.wav, whoosh2.wav)
+  Author: Bart Kelsey
+  Source: https://opengameart.org/content/whoosh-1
+          https://opengameart.org/content/whoosh-2
+  License: GPL-3.0 / GPL-2.0 / CC-BY-SA 3.0
+  Edits: converted to 44.1 kHz mono WAV, band-limited, faded and normalized.

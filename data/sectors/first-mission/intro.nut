@@ -20,39 +20,42 @@ function run()
   fadeout(0);
   render_mask_set(RENDER_MASK_ALL);
 
-  spawn_object("scriptable-object", { name="planet", pos=[0,0],
-        sprite="images/planet.sprite", z_pos=1001 });
+  spawn_object("earth", { name="planet", z_pos=1001 });
 
   camera_set_active(false);
-  camera_set_pos(400, 300);
-  camera_set_zoom(4.0);
+  camera_set_pos(-98.0, 39.0);
+  camera_set_zoom(2.8);
   fadein(1);
   wait_for_fade();
   cutscene_begin();
-  wait(2);
+  wait(1.5);
 
   caption_add(BOTTOM, "Location: USA");
   wait_for_dialog();
 
+  play_sound("sounds/pan_swoop.wav");
   camera_continue_path();
-  camera_add_point(533, 248, 6.0);
+  camera_add_point(-42.0, 72.0, 3.2);
   camera_end_path();
   wait_for_camera();
 
   caption_add(BOTTOM, "Location: Greenland");
   wait_for_dialog();
 
+  play_sound("sounds/pan_swoop_long.wav");
   camera_continue_path();
-  camera_add_point(445, 513, 3.0);
+  camera_add_point(-10.0, -76.0, 2.3);
   camera_end_path();
   wait_for_camera();
 
   caption_add(BOTTOM, "Location: Antarctica");
   wait_for_dialog();
 
-  camera_add_point(400, 300, 1.0);
-  camera_add_point(400, 300, 1.0);
+  play_sound("sounds/pan_swoop_long.wav");
+  camera_continue_path();
+  camera_add_point(-20.0, 14.0, 1.0);
   camera_end_path();
+  wait(0.8);
 
   caption_add(BOTTOM, "The Big Boom. Humanity found out it could travel to the stars, and it did, en masse.");
 

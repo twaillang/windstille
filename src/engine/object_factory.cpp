@@ -24,6 +24,7 @@
 #include "objects/character.hpp"
 #include "objects/decal.hpp"
 #include "objects/doll.hpp"
+#include "objects/earth.hpp"
 #include "objects/elevator.hpp"
 #include "objects/hedgehog.hpp"
 #include "objects/laser_pointer.hpp"
@@ -64,6 +65,10 @@ ObjectFactory::create(ReaderObject const& reader_obj)
   else if(reader_obj.get_name() == "elevator")
   {
     return GameObjectHandle(new Elevator(reader_obj.get_mapping()));
+  }
+  else if(reader_obj.get_name() == "earth")
+  {
+    return GameObjectHandle(new Earth(reader_obj.get_mapping()));
   }
   else if(reader_obj.get_name() == "character")
   {
