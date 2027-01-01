@@ -129,11 +129,7 @@ ScriptManager::ScriptManager() :
     }
 
     // Create the empty "objects" table
-    sq_pushroottable(vm);
-    sq_pushstring(vm, OBJECTS_TABLE, -1);
-    sq_newtable(vm);
-    sq_newslot(vm, -3, SQFalse);
-    sq_pop(vm, 1);
+    reset_objects();
   }
 }
 
@@ -248,6 +244,17 @@ void
 ScriptManager::clear()
 {
   squirrel_vms.clear();
+  reset_objects();
+}
+
+void
+ScriptManager::reset_objects()
+{
+  sq_pushroottable(vm);
+  sq_pushstring(vm, OBJECTS_TABLE, -1);
+  sq_newtable(vm);
+  sq_newslot(vm, -3, SQFalse);
+  sq_pop(vm, 1);
 }
 
 std::shared_ptr<SquirrelThread>

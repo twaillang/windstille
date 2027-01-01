@@ -103,6 +103,8 @@ public:
   void remove_object_from_squirrel(std::shared_ptr<GameObject> object);
 
 private:
+  void reset_objects();
+
   ScriptManager(ScriptManager const&);
   ScriptManager& operator=(ScriptManager const&);
 };

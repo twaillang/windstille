@@ -207,6 +207,10 @@ reached by their name:
       objects.lamp.set_active(false);
     }
 
+`set_sector("sectors/bar.wst")` fades out and goes on with another
+level, named relative to the data directory. This ends all scripts of
+the old level.
+
 When the script is missing or fails, the game prints an error and the
 level starts without it.
 

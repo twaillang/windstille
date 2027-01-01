@@ -21,6 +21,7 @@
 #include "display/scene_context.hpp"
 
 #include <geom/geom.hpp>
+#include <logmich/log.hpp>
 #include <wstgui/screen_manager.hpp>
 
 #include "app/app.hpp"
@@ -119,6 +120,8 @@ public:
 
   void draw(wstdisplay::Canvas& canvas);
 
+  void leave_sector();
+
   void update_cutscene(float delta);
   void update_input(float delta);
   void update_controller(float delta, wstinput::Controller const& controller);
@@ -181,6 +184,22 @@ GameSessionImpl::draw(wstdisplay::Canvas& canvas)
       canvas.draw_text(*g_app.fonts().vera20, geom::fpoint(size.width() / 2.0f, size.height() / 2.0f),
                        "Pause", surf::Color(1.0f, 1.0f, 1.0f), wstdisplay::TextAlign::Center);
   }
+}
+
+void
+GameSessionImpl::leave_sector()
+{
+  sector.reset();
+
+  current_gui   = nullptr;
+  cutscene_mode = false;
+
+  Camera::current()->set_mode(Camera::CAMERA_FOLLOW_PLAYER);
+  Camera::current()->set_zoom(1.0f);
+
+  fade_state  = FADEIN;
+  fade_time   = 1.0f;
+  next_action = NO_ACTION;
 }
 
 void
@@ -249,6 +268,7 @@ GameSessionImpl::update_game(float delta)
         switch(next_action)
         {
           case CHANGE_SECTOR_ACTION:
+            leave_sector();
             GameSession::current()->set_sector(filename);
             break;
 
@@ -334,26 +354,30 @@ GameSessionImpl::update(float delta, wstinput::Controller const& controller)
 void
 GameSession::change_sector(Pathname const& arg_filename)
 {
-  impl->filename = arg_filename;
-
-  g_app.sound().stop_music();
-
-  if (impl->fade_state == GameSessionImpl::FADEOUT)
+  if (!arg_filename.exists())
   {
-    GameSession::current()->set_sector(impl->filename);
+    log_error("level '{}' not found", arg_filename.get_sys_path());
   }
-  else
+  else if (impl->next_action != GameSessionImpl::QUIT_ACTION)
   {
-    impl->fade_time     = 1.0f;
-    impl->fade_state    = GameSessionImpl::FADEOUT;
-    impl->next_action   = GameSessionImpl::CHANGE_SECTOR_ACTION;
+    impl->filename = arg_filename;
+
+    g_app.sound().stop_music();
+
+    if (impl->fade_state != GameSessionImpl::FADEOUT)
+    {
+      impl->fade_time  = 1.0f;
+      impl->fade_state = GameSessionImpl::FADEOUT;
+    }
+    impl->next_action = GameSessionImpl::CHANGE_SECTOR_ACTION;
   }
 }
 
 void
 GameSession::set_sector(Pathname const& /* FIXME: huh? */)
 {
-  impl->sector.reset(new Sector(impl->filename));
+  impl->sector.reset();
+  impl->sector = std::make_unique<Sector>(impl->filename);
 
   impl->sector->activate();
 }
