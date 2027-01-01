@@ -1,6 +1,7 @@
 Windstille 0.4.0
 ----------------
  - new Gtkmm based level editor
+ - play the title song on the title screen
  - play the music that levels name, and loop it when they ask for it
  - run the init-script that levels name
  - start the player at the spawnpoint that levels name

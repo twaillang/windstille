@@ -20,6 +20,7 @@
 
 #include "app/app.hpp"
 #include "app/menu_manager.hpp"
+#include "app/sound_manager.hpp"
 #include <wstdisplay/canvas.hpp>
 #include <wstdisplay/opengl_window.hpp>
 #include "util/pathname.hpp"
@@ -40,6 +41,12 @@ TitleScreen::~TitleScreen()
 void
 TitleScreen::on_startup()
 {
+  Pathname const music("music/Windstille_Ralph_Weinert.ogg");
+  if (!g_app.sound().is_playing_music(music))
+  {
+    g_app.sound().play_music(music, true);
+  }
+
   MenuManager::display_main_menu();
 }
 

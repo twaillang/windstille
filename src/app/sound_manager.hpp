@@ -22,6 +22,7 @@
 #include <cstdint>
 #include <memory>
 #include <span>
+#include <string>
 
 #include <wstsound/fwd.hpp>
 
@@ -44,6 +45,7 @@ public:
 
   void play_music(Pathname const& filename, bool loop = false);
   void stop_music(bool fade = true);
+  bool is_playing_music(Pathname const& filename) const;
 
   void enable_sound(bool enable);
   void enable_music(bool enable);
@@ -66,6 +68,7 @@ private:
 
   wstsound::SoundSourcePtr m_current_music;
   wstsound::SoundSourcePtr m_next_music;
+  std::string m_music_filename;
 
 private:
   SoundManager(SoundManager const&) = delete;

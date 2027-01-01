@@ -33,7 +33,8 @@ SoundManager::SoundManager() :
   m_manager(),
   m_output(),
   m_current_music(),
-  m_next_music()
+  m_next_music(),
+  m_music_filename()
 {
 #if defined(WSTSOUND_WITH_LOOPBACK) && !defined(ANDROID) && !defined(__ANDROID__) && !defined(WINDSTILLE_R36S)
   try
@@ -70,12 +71,15 @@ SoundManager::play(Pathname const& filename)
 void
 SoundManager::play_music(Pathname const& filename, bool loop)
 {
+  m_music_filename.clear();
+
   // Music is often Ogg; R36S builds may omit libvorbis. Never let a failed
   // load abort the process (exception unwind can still be fragile mid-frame).
   try {
     m_current_music = m_manager->music().prepare(filename.get_sys_path());
     m_current_music->set_looping(loop);
     m_current_music->play();
+    m_music_filename = filename.get_sys_path();
   } catch (std::exception const& err) {
     std::cerr << "play_music: " << filename << ": " << err.what() << std::endl;
   } catch (...) {
@@ -86,6 +90,8 @@ SoundManager::play_music(Pathname const& filename, bool loop)
 void
 SoundManager::stop_music(bool fade)
 {
+  m_music_filename.clear();
+
   if (!m_current_music)
   {
     return;
@@ -98,6 +104,12 @@ SoundManager::stop_music(bool fade)
   {
     m_current_music.reset();
   }
+}
+
+bool
+SoundManager::is_playing_music(Pathname const& filename) const
+{
+  return m_music_filename == filename.get_sys_path();
 }
 
 void
