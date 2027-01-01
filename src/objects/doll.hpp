@@ -35,6 +35,7 @@ namespace windstille {
 class SceneContext;
 
 class EdgePosition;
+class Entity;
 
 using Controller = wstinput::Controller;
 
@@ -77,6 +78,8 @@ public:
 
 private:
   void walk(glm::vec2 const& adv);
+
+  Entity* find_useable_entity() const;
 
   void set_state_falling();
   void set_state_standing();

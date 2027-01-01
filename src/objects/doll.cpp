@@ -20,6 +20,7 @@
 
 #include "display/scene_context.hpp"
 
+#include <cmath>
 #include <iostream>
 
 #include <glm/glm.hpp>
@@ -31,7 +32,9 @@
 
 #include "app/app.hpp"
 #include "app/controller_def.hpp"
+#include "engine/entity.hpp"
 #include "engine/sector.hpp"
+#include "font/fonts.hpp"
 #include "navigation/edge.hpp"
 #include "navigation/edge_position.hpp"
 #include "navigation/navigation_graph.hpp"
@@ -74,6 +77,15 @@ Doll::draw (SceneContext& sc)
     canvas.translate(m_pos.x, m_pos.y);
     canvas.scale(2.0f, 2.0f);
     m_sprite.draw(canvas, glm::vec2(0.0f, 0.0f), 100.0f);
+  }
+
+  if (Entity const* entity = find_useable_entity())
+  {
+    wstdisplay::Canvas::Scope scope(sc.highlight());
+    sc.highlight().set_z(1000);
+    sc.highlight().draw_text(*g_app.fonts().ttffont,
+                             geom::fpoint(entity->get_pos().x, entity->get_pos().y - 270.0f),
+                             "[" + entity->get_use_verb() + "]");
   }
 
   sc.highlight().fill_rect(geom::frect(m_pos - glm::vec2(-10.0f, -10.0f),
@@ -248,10 +260,35 @@ Doll::update_falling(wstinput::Controller const& controller, float delta)
   }
 }
 
+Entity*
+Doll::find_useable_entity() const
+{
+  for (auto const& object : Sector::current()->get_objects())
+  {
+    Entity* entity = dynamic_cast<Entity*>(object.get());
+
+    if (entity && entity->is_active() && entity->is_useable() &&
+        std::abs(entity->get_pos().x - m_pos.x) < 64.0f &&
+        std::abs(entity->get_pos().y - m_pos.y) < 256.0f)
+    {
+      return entity;
+    }
+  }
+
+  return nullptr;
+}
+
 void
 Doll::update_standing(wstinput::Controller const& controller, float /*delta*/)
 {
-  if (controller.get_axis_state(Y_AXIS) > 0)
+  if (controller.button_was_pressed(USE_BUTTON))
+  {
+    if (Entity* entity = find_useable_entity())
+    {
+      entity->use();
+    }
+  }
+  else if (controller.get_axis_state(Y_AXIS) > 0)
   {
     set_state_ducking();
   }
