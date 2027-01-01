@@ -26,11 +26,14 @@
 #include "app/console.hpp"
 #include "sprite3d/manager.hpp"
 
+#include <wstdisplay/canvas.hpp>
+
 namespace windstille {
 
 Character::Character(ReaderMapping const& props) :
   sprite(),
-  z_pos(100.0f)
+  z_pos(100.0f),
+  scale(1.0f)
 {
   set_useable(true);
   use_verb = "Talk";
@@ -41,6 +44,7 @@ Character::Character(ReaderMapping const& props) :
   props.read("name", name);
   props.read("pos", pos);
   props.read("z-pos", z_pos);
+  props.read("scale", scale);
   props.read("sprite3d", sprite3d_filename);
   props.read("action", action_name);
 
@@ -63,7 +67,11 @@ Character::update(float delta)
 void
 Character::draw (SceneContext& sc)
 {
-  sprite.draw(sc.color(), pos, z_pos);
+  wstdisplay::Canvas& canvas = sc.color();
+  wstdisplay::Canvas::Scope scope(canvas);
+  canvas.translate(pos.x, pos.y);
+  canvas.scale(scale, scale);
+  sprite.draw(canvas, glm::vec2(0.0f, 0.0f), z_pos);
 }
 
 void

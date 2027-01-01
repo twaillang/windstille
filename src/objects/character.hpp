@@ -31,6 +31,7 @@ class Character : public Entity
 private:
   Sprite3D sprite;
   float z_pos;
+  float scale;
 
 public:
   Character(ReaderMapping const& props);
