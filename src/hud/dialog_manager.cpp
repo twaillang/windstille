@@ -172,8 +172,15 @@ DialogManager::create_text()
 
   int text_width
     = dialog_width - portrait_height - portrait_border_x*2 - text_border_x;
+  int text_x = pos.x + portrait_width + portrait_border_x*2;
 
-  geom::irect text_rect = geom::irect(geom::ipoint(pos.x + portrait_width + portrait_border_x*2, 0),
+  if (caption)
+  {
+    text_width = dialog_width;
+    text_x = pos.x + std::max(0, (dialog_width - static_cast<int>(g_app.fonts().vera20->get_width(text))) / 2);
+  }
+
+  geom::irect text_rect = geom::irect(geom::ipoint(text_x, 0),
                         geom::isize(500, 200)); // FIXME: use real bounding box calc
 
   text_rect = geom::irect(text_rect.left(),
