@@ -108,6 +108,7 @@ public:
    * returns true if the current frame of the action is before a certain marker
    */
   bool before_marker(std::string const& marker) const;
+  bool passed_marker(std::string const& marker) const;
 
   /**
    * returns true exactly once after actions have been switched after a
@@ -159,6 +160,8 @@ private:
 
   Frame frame1;
   Frame frame2;
+  sprite3d::Action const* m_prev_action;
+  int m_prev_frame;
   float blend_time;
 
   Frame next_frame;

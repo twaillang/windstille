@@ -106,6 +106,12 @@ SectorBuilder::parse_body(ReaderMapping const& reader)
     m_sector.set_armed(armed);
   }
 
+  std::string surface;
+  if (reader.read("surface", surface))
+  {
+    m_sector.set_surface(surface);
+  }
+
   surf::Color ambient_light;
   if (reader.read("ambient-color", ambient_light))
   {

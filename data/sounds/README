@@ -1,4 +1,49 @@
-Based on OpenArea sound effect ./sound/misc/menu1.wav:
-======================================================
-menu_change.wav
-menu_click.wav
+menu_change.wav, menu_click.wav
+  Title: Interface Sounds Starter Pack (click2.ogg, click4.ogg)
+  Author: p0ss
+  Source: https://opengameart.org/content/interface-sounds-starter-pack
+  License: GPL-3.0 / GPL-2.0 / CC-BY-SA 3.0
+  Edits: converted to 44.1 kHz mono WAV, trimmed trailing silence and normalized.
+
+pistol.wav
+  Title: Chaingun, Pistol, Rifle, Shotgun Shots (pistol.wav)
+  Author: Michel Baradari (apollo-music.de)
+  Source: https://opengameart.org/content/chaingun-pistol-rifle-shotgun-shots
+  License: CC-BY 3.0
+  Edits: converted to 44.1 kHz mono WAV, high-pass filtered, trimmed and normalized.
+
+jump.wav
+  Title: Swishes Sound Pack (swish-6.wav)
+  Author: artisticdude
+  Source: https://opengameart.org/content/swishes-sound-pack
+  License: CC0 1.0
+  Edits: converted to 44.1 kHz mono WAV, high-pass filtered, trimmed and normalized.
+
+land.wav
+  Title: Jump Landing Sound (jumpland.wav)
+  Author: MentalSanityOff
+  Source: https://opengameart.org/content/jump-landing-sound
+  License: CC0 1.0
+  Edits: resampled to 44.1 kHz mono WAV, high-pass filtered, trimmed and normalized.
+
+step_boot_1.wav .. step_boot_4.wav
+  Title: Footsteps on different surfaces (boots/0,2,5,7.ogg)
+  Author: congusbongus, derived from footstep-concrete.wav by swuing
+  Source: https://opengameart.org/content/footsteps-on-different-surfaces
+          https://freesound.org/people/swuing/sounds/38873/
+  License: CC-BY 3.0
+  Edits: converted to 44.1 kHz mono WAV, high-pass filtered, trimmed and normalized.
+
+step_dirt_1.wav .. step_dirt_4.wav
+  Title: Fantozzi's Footsteps (Grass/Sand & Stone) (Fantozzi-SandL1,R1,L2,R2.flac)
+  Author: Fantozzi
+  Source: https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+  License: CC0 1.0
+  Edits: converted to 44.1 kHz mono WAV, band-limited, trimmed and normalized.
+
+step_stone_1.wav .. step_stone_4.wav
+  Title: Fantozzi's Footsteps (Grass/Sand & Stone) (Fantozzi-StoneL1,R1,L2,R2.flac)
+  Author: Fantozzi
+  Source: https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+  License: CC0 1.0
+  Edits: converted to 44.1 kHz mono WAV, band-limited, trimmed and normalized.

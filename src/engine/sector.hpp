@@ -59,6 +59,7 @@ private:
   std::string music;
   bool music_loop;
   bool m_armed;
+  std::string m_surface;
   std::string init_script;
   std::optional<glm::vec2> spawnpoint;
 
@@ -117,6 +118,8 @@ public:
   void set_music_loop(bool loop);
   void set_armed(bool armed);
   bool is_armed() const { return m_armed; }
+  void set_surface(std::string const& surface);
+  std::string const& get_surface() const { return m_surface; }
   void set_init_script(std::string const& filename);
   void set_spawnpoint(glm::vec2 const& pos);
 

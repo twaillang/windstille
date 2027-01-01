@@ -6,6 +6,7 @@
   (spawnpoint (pos 1130 380))
   (music "music/nightfall.ogg")
   (music-loop #t)
+  (surface "stone")
   (navigation
     (nodes
       (node

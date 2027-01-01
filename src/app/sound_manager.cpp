@@ -34,7 +34,9 @@ SoundManager::SoundManager() :
   m_output(),
   m_current_music(),
   m_next_music(),
-  m_music_filename()
+  m_music_filename(),
+  m_rng_state(0x9e3779b9u),
+  m_last_step(-1)
 {
 #if defined(WSTSOUND_WITH_LOOPBACK) && !defined(ANDROID) && !defined(__ANDROID__) && !defined(WINDSTILLE_R36S)
   try
@@ -66,6 +68,75 @@ SoundManager::play(Pathname const& filename)
 {
   auto source = m_manager->sound().play(filename.get_sys_path());
   m_manager->manage(std::move(source));
+}
+
+void
+SoundManager::play(Pathname const& filename, float gain, float pitch)
+{
+  auto source = m_manager->sound().prepare(filename.get_sys_path());
+  source->set_gain(std::clamp(gain, 0.0f, 1.0f));
+  source->set_pitch(std::clamp(pitch, 0.5f, 2.0f));
+  source->play();
+  m_manager->manage(std::move(source));
+}
+
+float
+SoundManager::next_random(float min_value, float max_value)
+{
+  uint32_t x = m_rng_state;
+  x ^= x << 13;
+  x ^= x >> 17;
+  x ^= x << 5;
+  m_rng_state = x;
+  float const t = static_cast<float>(x & 0x00ffffffu) / static_cast<float>(0x01000000u);
+  return min_value + (max_value - min_value) * t;
+}
+
+void
+SoundManager::play_footstep(std::string const& surface, bool running)
+{
+  int step = static_cast<int>(next_random(0.0f, 4.0f));
+  if (step >= 4)
+  {
+    step = 3;
+  }
+  if (step == m_last_step)
+  {
+    step = (step + 1) % 4;
+  }
+  m_last_step = step;
+
+  std::string prefix = "sounds/step_boot_";
+  if (surface == "dirt")
+  {
+    prefix = "sounds/step_dirt_";
+  }
+  else if (surface == "stone")
+  {
+    prefix = "sounds/step_stone_";
+  }
+
+  float const gain = running ? next_random(0.90f, 1.00f) : next_random(0.76f, 0.90f);
+  float const pitch = running ? next_random(0.97f, 1.09f) : next_random(0.92f, 1.06f);
+  play(Pathname(prefix + std::to_string(step + 1) + ".wav"), gain, pitch);
+}
+
+void
+SoundManager::play_pistol()
+{
+  play(Pathname("sounds/pistol.wav"), 0.95f, next_random(0.96f, 1.04f));
+}
+
+void
+SoundManager::play_jump()
+{
+  play(Pathname("sounds/jump.wav"), 0.95f, next_random(0.95f, 1.05f));
+}
+
+void
+SoundManager::play_land()
+{
+  play(Pathname("sounds/land.wav"), 0.95f, next_random(0.94f, 1.06f));
 }
 
 void

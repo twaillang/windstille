@@ -33,3 +33,14 @@ Music
 -----
 * Ralph Weinert <r.weinert@bluewin.ch>
 * Marek Moeckel - Wansti - <wansti@gmx.de>
+
+
+Sound
+-----
+* artisticdude - jump.wav (converted to mono, trimmed and normalized)
+* congusbongus - step_boot_1.wav..step_boot_4.wav (converted to WAV and normalized, derived from swuing)
+* Fantozzi - step_dirt_1.wav..step_dirt_4.wav, step_stone_1.wav..step_stone_4.wav (converted to mono WAV, low-pass filtered, trimmed and normalized)
+* MentalSanityOff - land.wav (resampled to 44.1 kHz, trimmed and normalized)
+* Michel Baradari - pistol.wav (converted to mono, high-pass filtered, trimmed and normalized)
+* p0ss - menu_change.wav, menu_click.wav (trimmed and normalized)
+* swuing - footstep-concrete.wav (source for step_boot_1.wav..step_boot_4.wav)

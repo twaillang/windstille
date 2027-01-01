@@ -40,6 +40,8 @@ Sprite3D::Sprite3D() :
   actions_switched(false),
   frame1(),
   frame2(),
+  m_prev_action(nullptr),
+  m_prev_frame(0),
   blend_time(0.0f),
   next_frame(),
   next_action(),
@@ -56,6 +58,8 @@ Sprite3D::Sprite3D(std::filesystem::path const& filename, sprite3d::Manager& spr
   actions_switched(false),
   frame1(),
   frame2(),
+  m_prev_action(nullptr),
+  m_prev_frame(0),
   blend_time(0.0f),
   next_frame(),
   next_action(),
@@ -80,6 +84,8 @@ Sprite3D::Sprite3D(Sprite3D const& rhs) :
   actions_switched(rhs.actions_switched),
   frame1(rhs.frame1),
   frame2(rhs.frame2),
+  m_prev_action(rhs.m_prev_action),
+  m_prev_frame(rhs.m_prev_frame),
   blend_time(rhs.blend_time),
   next_frame(rhs.next_frame),
   next_action(rhs.next_action),
@@ -100,6 +106,8 @@ Sprite3D::operator=(Sprite3D const& rhs)
     actions_switched = rhs.actions_switched;
     frame1           = rhs.frame1;
     frame2           = rhs.frame2;
+    m_prev_action    = rhs.m_prev_action;
+    m_prev_frame     = rhs.m_prev_frame;
     blend_time       = rhs.blend_time;
     next_frame       = rhs.next_frame;
     next_action      = rhs.next_action;
@@ -147,6 +155,8 @@ Sprite3D::set_pose(std::string const& name, float frame, bool rot)
   frame1.speed = 1.0f;
   frame2 = frame1;
   frame2.frame = std::min(frame1.frame + 1, last);
+  m_prev_action = frame1.action;
+  m_prev_frame = frame1.frame;
   blend_time = pos - static_cast<float>(frame1.frame);
 
   next_frame.action = nullptr;
@@ -227,6 +237,38 @@ Sprite3D::before_marker(std::string const& name) const
 {
   Marker const& marker = data->get_marker(frame1.action, name);
   return frame1.frame < marker.frame;
+}
+
+bool
+Sprite3D::passed_marker(std::string const& name) const
+{
+  if (!frame1.action || frame1.action != m_prev_action || frame1.frame == m_prev_frame)
+  {
+    return false;
+  }
+
+  for (Marker const& marker : frame1.action->markers)
+  {
+    if (marker.name == name)
+    {
+      int const target = static_cast<int>(marker.frame);
+      if (frame1.speed >= 0.0f)
+      {
+        if (m_prev_frame < frame1.frame)
+        {
+          return target > m_prev_frame && target <= frame1.frame;
+        }
+        return target > m_prev_frame || target <= frame1.frame;
+      }
+      if (frame1.frame < m_prev_frame)
+      {
+        return target < m_prev_frame && target >= frame1.frame;
+      }
+      return target < m_prev_frame || target >= frame1.frame;
+    }
+  }
+
+  return false;
 }
 
 bool
@@ -348,6 +390,9 @@ Sprite3D::set_next_frame()
 void
 Sprite3D::update(float delta)
 {
+  m_prev_action = frame1.action;
+  m_prev_frame = frame1.frame;
+
   float time_delta = delta * frame1.action->speed * frame1.speed;
   if(frame1.speed < 0)
     time_delta = -time_delta;

@@ -35,6 +35,7 @@
 #include "app/app.hpp"
 #include "app/controller_def.hpp"
 #include "app/globals.hpp"
+#include "app/sound_manager.hpp"
 #include "engine/entity.hpp"
 #include "engine/sector.hpp"
 #include "font/fonts.hpp"
@@ -70,7 +71,8 @@ Doll::Doll() :
   m_pistol(),
   m_energy(MAX_ENERGY),
   m_hit_count(0.0f),
-  m_glue_time(0.0f)
+  m_glue_time(0.0f),
+  m_fall_time(0.0f)
 {
   m_sprite = g_app.sprite3d().create(Pathname("models/characters/jane/jane.wsprite"));
 
@@ -201,6 +203,12 @@ Doll::update(wstinput::Controller const& controller, float delta)
   if (m_state != kAiming)
   {
     m_sprite.update(delta);
+    if ((m_state == kWalking || m_state == kRunning) &&
+        glm::length(m_pos - m_last_pos) > 0.5f &&
+        (m_sprite.passed_marker("RightFoot") || m_sprite.passed_marker("LeftFoot")))
+    {
+      g_app.sound().play_footstep(Sector::current()->get_surface(), m_state == kRunning);
+    }
   }
   m_last_pos = m_pos;
 }
@@ -274,6 +282,7 @@ Doll::set_state_jump_up()
     m_state = kJumpUp;
     m_sprite.set_action("JumpUp");
     m_sprite.set_next_action("Stand");
+    g_app.sound().play_jump();
   }
 }
 
@@ -283,6 +292,7 @@ Doll::set_state_falling()
   if (m_state != kFalling)
   {
     m_state = kFalling;
+    m_fall_time = 0.0f;
   }
 }
 
@@ -386,6 +396,8 @@ Doll::set_state_jump()
 void
 Doll::update_falling(wstinput::Controller const& controller, float delta)
 {
+  m_fall_time += delta;
+
   glm::vec2 stick(controller.get_axis_state(X_AXIS) * delta * 200.0f,
                  controller.get_axis_state(Y_AXIS) * delta * 200.0f);
 
@@ -399,6 +411,11 @@ Doll::update_falling(wstinput::Controller const& controller, float delta)
   {
     std::cout << "Attaching to navgraph" << std::endl;
     m_edge_position.reset(new EdgePosition(intersections.front()));
+    if (m_fall_time > 0.15f)
+    {
+      g_app.sound().play_land();
+    }
+    m_fall_time = 0.0f;
     set_state_standing();
   }
 }
@@ -529,6 +546,7 @@ Doll::update_jump_up(wstinput::Controller const& controller, float /*delta*/)
 {
   if (m_sprite.switched_actions())
   {
+    g_app.sound().play_land();
     set_state_standing();
   }
 }

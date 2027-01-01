@@ -42,6 +42,11 @@ public:
   ~SoundManager();
 
   void play(Pathname const& filename);
+  void play(Pathname const& filename, float gain, float pitch);
+  void play_footstep(std::string const& surface, bool running);
+  void play_pistol();
+  void play_jump();
+  void play_land();
 
   void play_music(Pathname const& filename, bool loop = false);
   void stop_music(bool fade = true);
@@ -69,6 +74,11 @@ private:
   wstsound::SoundSourcePtr m_current_music;
   wstsound::SoundSourcePtr m_next_music;
   std::string m_music_filename;
+  uint32_t m_rng_state;
+  int m_last_step;
+
+private:
+  float next_random(float min_value, float max_value);
 
 private:
   SoundManager(SoundManager const&) = delete;

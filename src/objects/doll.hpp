@@ -72,6 +72,7 @@ private:
   int m_energy;
   float m_hit_count;
   float m_glue_time;
+  float m_fall_time;
 
 public:
   Doll();

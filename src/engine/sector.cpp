@@ -45,6 +45,7 @@ Sector::Sector(Pathname const& arg_filename) :
   music(),
   music_loop(false),
   m_armed(true),
+  m_surface("boot"),
   init_script(),
   spawnpoint(),
   vm(),
@@ -288,6 +289,13 @@ void
 Sector::set_armed(bool armed)
 {
   m_armed = armed;
+}
+
+
+void
+Sector::set_surface(std::string const& surface)
+{
+  m_surface = surface;
 }
 
 

@@ -25,6 +25,7 @@
 #include <wstdisplay/canvas.hpp>
 
 #include "app/app.hpp"
+#include "app/sound_manager.hpp"
 
 #include "display/scene_context.hpp"
 #include "engine/sector.hpp"
@@ -96,6 +97,7 @@ Pistol::fire(glm::vec2 const& pos, glm::vec2 const& direction)
   {
     m_reload_time = RELOAD_TIME;
     Sector::current()->add(std::make_shared<Shot>(pos, direction, DAMAGE));
+    g_app.sound().play_pistol();
   }
 }
 

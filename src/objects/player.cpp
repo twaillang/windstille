@@ -30,6 +30,7 @@
 #include "app/app.hpp"
 #include "app/controller_def.hpp"
 #include "app/globals.hpp"
+#include "app/sound_manager.hpp"
 #include "collision/collision_engine.hpp"
 #include "collision/stair_contact.hpp"
 #include "engine/sector.hpp"
@@ -279,7 +280,15 @@ Player::update(wstinput::Controller const& controller, float delta)
 
     c_object->set_velocity (velocity);
 
+    glm::vec2 const prev_pos = pos;
     pos = c_object->get_pos();
+
+    if ((state == WALK || state == RUN) &&
+        std::abs(pos.x - prev_pos.x) > 0.25f &&
+        (m_sprite.passed_marker("RightFoot") || m_sprite.passed_marker("LeftFoot")))
+    {
+      g_app.sound().play_footstep(Sector::current()->get_surface(), state == RUN);
+    }
 
   }
 }
@@ -698,6 +707,7 @@ Player::set_jump_air()
   velocity.y = -450;
   m_sprite.set_next_action("JumpLandSofttoRun");
   state = JUMP_AIR;
+  g_app.sound().play_jump();
 }
 
 void
@@ -715,6 +725,7 @@ Player::set_jump_land()
 {
   m_sprite.set_next_action("Run");
   state = JUMP_LAND;
+  g_app.sound().play_land();
 }
 
 void
@@ -750,6 +761,7 @@ Player::set_jump_up_air()
   velocity.y = -400;
   m_sprite.set_next_action("JumpLandSofttoRun");
   state = JUMP_UP_AIR;
+  g_app.sound().play_jump();
 }
 
 void
@@ -767,6 +779,7 @@ Player::set_jump_up_land()
 {
   m_sprite.set_next_action("Stand");
   state = JUMP_UP_LAND;
+  g_app.sound().play_land();
 }
 
 void
@@ -879,6 +892,11 @@ Player::collision(CollisionData const& data)
   glm::vec2 cur_vel = c_object->get_velocity();
   if (data.direction.y != 0)
   {
+    if (data.direction.y > 0 && cur_vel.y > 260.0f &&
+        state != JUMP_LAND && state != JUMP_UP_LAND)
+    {
+      g_app.sound().play_land();
+    }
     cur_vel.y = 0;
     velocity.y = 0; // also reset vertical velocity
   }
