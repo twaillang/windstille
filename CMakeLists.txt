@@ -142,8 +142,9 @@ else()
   set(_miniswig_depends "${MINISWIG}")
 endif()
 
-add_custom_target(GenerateWrapper
-  BYPRODUCTS ${MINISWIG_TMP} ${WRAPPER_CPP} ${WRAPPER_HPP}
+add_custom_command(
+  OUTPUT ${WRAPPER_CPP} ${WRAPPER_HPP}
+  BYPRODUCTS ${MINISWIG_TMP}
   DEPENDS
   ${SCRIPTING_SOURCE}
   ${WRAPPER_INTERFACE_HPP}
@@ -165,6 +166,7 @@ add_custom_target(GenerateWrapper
   --module windstille
   --select-namespace "Scripting"
   )
+add_custom_target(GenerateWrapper DEPENDS ${WRAPPER_CPP} ${WRAPPER_HPP})
 
 # compile libwindstille
 file(GLOB LIBWINDSTILLE_SOURCES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
