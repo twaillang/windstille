@@ -31,6 +31,9 @@ public:
 
   virtual void click() =0;
 
+  virtual bool pointer_press(const geom::frect& rect, float x);
+  virtual void pointer_drag(const geom::frect& rect, float x);
+
   virtual void draw(wstdisplay::Canvas& canvas, const geom::frect& rect, bool is_active);
   virtual void update(float delta);
 
@@ -64,6 +67,7 @@ public:
   void incr() override;
   void decr() override;
   void click() override {}
+  bool pointer_press(const geom::frect& rect, float x) override;
   void draw(wstdisplay::Canvas& canvas, const geom::frect& rect, bool is_active) override;
   wstsystem::Signal<void (int)>& sig_change() { return on_change; }
 };
@@ -84,8 +88,13 @@ public:
   void incr() override;
   void decr() override;
   void click() override {}
+  bool pointer_press(const geom::frect& rect, float x) override;
+  void pointer_drag(const geom::frect& rect, float x) override;
   void draw(wstdisplay::Canvas& canvas, const geom::frect& rect, bool is_active) override;
   wstsystem::Signal<void (int)>& sig_change() { return on_change; }
+
+private:
+  geom::frect bar_rect(const geom::frect& rect) const;
 };
 
 class ButtonMenuItem : public MenuItem

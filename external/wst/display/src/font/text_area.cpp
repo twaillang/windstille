@@ -267,6 +267,12 @@ TextArea::set_scroll_offset(float s)
   impl->scroll_offset = std::clamp(s, 0.0f, std::max(0.0f, impl->max_scroll_offset));
 }
 
+float
+TextArea::get_max_scroll_offset() const
+{
+  return std::max(0.0f, impl->max_scroll_offset);
+}
+
 } // namespace wstdisplay
 
 /* EOF */

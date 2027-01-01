@@ -15,6 +15,7 @@ class TextView : public Component
 {
 private:
   wstdisplay::TextArea text_area;
+  bool m_dragging;
 
 public:
   TextView(Component* component);
@@ -26,6 +27,9 @@ public:
   void set_geometry(const geom::frect& rect) override;
   void set_text(const std::string& text);
   void set_font(wstdisplay::Font const* font);
+
+private:
+  void scroll_to_pointer(float y);
 
 private:
   TextView (const TextView&);

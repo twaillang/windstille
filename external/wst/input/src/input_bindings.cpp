@@ -28,6 +28,7 @@ InputBindings::InputBindings(InputManagerSDL& manager) :
   m_mouse_button_bindings(),
   m_mouse_motion_bindings(),
   m_mouse_motion_ball_bindings(),
+  m_mouse_wheel_bindings(),
   m_wiimote_button_bindings(),
   m_wiimote_axis_bindings()
 {
@@ -182,6 +183,18 @@ InputBindings::bind_mouse_motion_ball(int event, int device, int axis)
 }
 
 void
+InputBindings::bind_mouse_wheel(int event, int device, int axis)
+{
+  MouseWheelBinding binding;
+
+  binding.event  = event;
+  binding.device = device;
+  binding.axis = axis;
+
+  m_mouse_wheel_bindings.push_back(binding);
+}
+
+void
 InputBindings::bind_joystick_hat_axis(int /*event*/, int /*device*/, int /*axis*/)
 {
   log_not_implemented();
@@ -297,6 +310,9 @@ InputBindings::clear()
   m_keyboard_axis_bindings.clear();
 
   m_mouse_button_bindings.clear();
+  m_mouse_motion_bindings.clear();
+  m_mouse_motion_ball_bindings.clear();
+  m_mouse_wheel_bindings.clear();
 
   m_wiimote_button_bindings.clear();
   m_wiimote_axis_bindings.clear();
@@ -428,7 +444,7 @@ InputBindings::dispatch_mouse_button_event(const SDL_MouseButtonEvent& button, C
        i != m_mouse_button_bindings.end();
        ++i)
   {
-    if (button.button == i->button)
+    if (static_cast<int>(button.which) == i->device && button.button == i->button)
     {
       controller.add_button_event(i->event, button.state);
     }
@@ -467,7 +483,14 @@ InputBindings::dispatch_mouse_motion_event(SDL_MouseMotionEvent const& motion, C
 void
 InputBindings::dispatch_mouse_wheel_event(SDL_MouseWheelEvent const& wheel, Controller& controller) const
 {
-
+  for (MouseWheelBinding const& binding : m_mouse_wheel_bindings)
+  {
+    int const movement = (binding.axis == 0) ? wheel.x : wheel.y;
+    if (static_cast<int>(wheel.which) == binding.device && movement != 0)
+    {
+      controller.add_ball_event(binding.event, static_cast<float>(movement));
+    }
+  }
 }
 
 void

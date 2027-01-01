@@ -67,6 +67,7 @@ InputConfigurator::InputConfigurator()
   print_item();
 
   g_app.input().bindings().clear();
+  bind_pointer(g_app.input().bindings());
 }
 
 InputConfigurator::~InputConfigurator()

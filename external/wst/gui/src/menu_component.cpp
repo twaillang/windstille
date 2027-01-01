@@ -3,6 +3,9 @@
 
 #include <wstgui/menu_component.hpp>
 
+#include <algorithm>
+#include <cmath>
+
 #include <wstinput/controller.hpp>
 #include <wstdisplay/canvas.hpp>
 
@@ -20,7 +23,8 @@ MenuComponent::MenuComponent(bool allow_cancel_, Component* parent_) :
   m_allow_cancel(allow_cancel_),
   m_scroll_mode(false),
   m_scroll_offset(0),
-  m_num_displayable_items(-1)
+  m_num_displayable_items(-1),
+  m_drag(Drag::NONE)
 {
 }
 
@@ -43,18 +47,13 @@ MenuComponent::add_item(std::unique_ptr<MenuItem> item)
 void
 MenuComponent::draw(wstdisplay::Canvas& canvas)
 {
-  float step = item_height();
+  for(int i = m_scroll_offset; i < m_scroll_offset + visible_items(); ++i)
+  {
+    m_items[i]->draw(canvas, item_rect(i), is_active() && i == m_current_item);
+  }
 
   if (m_scroll_mode)
   { // we can only display a subset of items and have to scroll
-    for(int i = 0; i < m_num_displayable_items; ++i)
-    {
-      m_items[i + m_scroll_offset]->draw(canvas,
-                                         geom::frect(m_geometry.left(), m_geometry.top() + static_cast<float>(i) * step + 2.0f,
-                                                     m_geometry.right() - 32.0f, m_geometry.top() + static_cast<float>(i+1) * step - 2.0f),
-                                         is_active() && (i + m_scroll_offset == m_current_item));
-    }
-
     // draw scrollbar
     float scrollbar_height = (m_geometry.height() - 4.0f) * static_cast<float>(m_num_displayable_items) / static_cast<float>(m_items.size());
     float scrollbar_incr   = (m_geometry.height() - 4.0f) * static_cast<float>(m_scroll_offset) / static_cast<float>(m_items.size());
@@ -68,16 +67,6 @@ MenuComponent::draw(wstdisplay::Canvas& canvas)
                                      m_geometry.right() - 2,  m_geometry.bottom() - 2.0f),
                          5.0f,
                          surf::Color(1.0f, 1.0f, 1.0f, 1.0f));
-  }
-  else
-  { // all items fit on the screen
-    for(size_t i = 0; i < m_items.size(); ++i)
-    {
-      m_items[i]->draw(canvas,
-                       geom::frect(m_geometry.left(), m_geometry.top() + static_cast<float>(i) * step + 2.0f,
-                                   m_geometry.right(), m_geometry.top() + static_cast<float>(i+1) * step - 2.0f),
-                       is_active() && (int(i) == m_current_item));
-    }
   }
 }
 
@@ -93,7 +82,27 @@ MenuComponent::update(float delta, const Controller& controller)
       i != controller.get_events().end();
       ++i)
   {
-    if (i->type == wstinput::BUTTON_EVENT && i->button.down)
+    if (i->type == wstinput::POINTER_EVENT && (i->axis.name == POINTER_X || i->axis.name == POINTER_Y))
+    {
+      on_pointer_motion(glm::vec2(controller.get_pointer_state(POINTER_X), controller.get_pointer_state(POINTER_Y)));
+    }
+    else if (i->type == wstinput::BALL_EVENT && i->axis.name == POINTER_WHEEL)
+    {
+      on_pointer_wheel(glm::vec2(controller.get_pointer_state(POINTER_X), controller.get_pointer_state(POINTER_Y)),
+                       i->axis.pos);
+    }
+    else if (i->type == wstinput::BUTTON_EVENT && i->button.name == POINTER_BUTTON)
+    {
+      if (i->button.down)
+      {
+        on_pointer_press(glm::vec2(controller.get_pointer_state(POINTER_X), controller.get_pointer_state(POINTER_Y)));
+      }
+      else
+      {
+        m_drag = Drag::NONE;
+      }
+    }
+    else if (i->type == wstinput::BUTTON_EVENT && i->button.down)
     {
       if (i->button.name == OK_BUTTON || i->button.name == ENTER_BUTTON)
       {
@@ -101,7 +110,8 @@ MenuComponent::update(float delta, const Controller& controller)
       }
       else if (i->button.name == CANCEL_BUTTON ||
                i->button.name == ESCAPE_BUTTON ||
-               i->button.name == PAUSE_BUTTON)
+               i->button.name == PAUSE_BUTTON ||
+               i->button.name == POINTER_BACK_BUTTON)
       {
         if (m_allow_cancel) // FIXME: Could use a signal instead
         {
@@ -211,6 +221,112 @@ MenuComponent::adjust_scroll_offset()
     else if (m_current_item < m_scroll_offset)
     { // scrolling up
       m_scroll_offset = m_current_item;
+    }
+  }
+}
+
+int
+MenuComponent::visible_items() const
+{
+  return m_scroll_mode ? m_num_displayable_items : static_cast<int>(m_items.size());
+}
+
+geom::frect
+MenuComponent::item_rect(int item) const
+{
+  float const top = m_geometry.top() + static_cast<float>(item - m_scroll_offset) * item_height();
+  return geom::frect(m_geometry.left(), top + 2.0f,
+                     m_geometry.right() - (m_scroll_mode ? 32.0f : 0.0f), top + item_height() - 2.0f);
+}
+
+int
+MenuComponent::item_at(glm::vec2 const& pos) const
+{
+  for (int i = m_scroll_offset; i < m_scroll_offset + visible_items(); ++i)
+  {
+    if (geom::contains(geom::grow(item_rect(i), 0.0f, 2.0f), geom::fpoint(pos)))
+    {
+      return i;
+    }
+  }
+  return -1;
+}
+
+void
+MenuComponent::select_item_at(glm::vec2 const& pos)
+{
+  int const item = item_at(pos);
+  if (item != -1)
+  {
+    m_current_item = item;
+  }
+}
+
+void
+MenuComponent::scroll_to(int offset)
+{
+  if (m_scroll_mode)
+  {
+    m_scroll_offset = std::clamp(offset, 0, static_cast<int>(m_items.size()) - m_num_displayable_items);
+    m_current_item = std::clamp(m_current_item, m_scroll_offset, m_scroll_offset + m_num_displayable_items - 1);
+  }
+}
+
+void
+MenuComponent::scroll_to_pointer(float y)
+{
+  float const position = (y - m_geometry.top() - 2.0f) / (m_geometry.height() - 4.0f);
+  scroll_to(static_cast<int>(std::round(position * static_cast<float>(m_items.size())
+                                        - static_cast<float>(m_num_displayable_items) / 2.0f)));
+}
+
+void
+MenuComponent::on_pointer_motion(glm::vec2 const& pos)
+{
+  switch (m_drag)
+  {
+    case Drag::NONE:
+      select_item_at(pos);
+      break;
+
+    case Drag::ITEM:
+      m_items[m_current_item]->pointer_drag(item_rect(m_current_item), pos.x);
+      break;
+
+    case Drag::SCROLLBAR:
+      scroll_to_pointer(pos.y);
+      break;
+  }
+}
+
+void
+MenuComponent::on_pointer_press(glm::vec2 const& pos)
+{
+  int const item = item_at(pos);
+  if (item != -1)
+  {
+    m_current_item = item;
+    if (m_items[item]->pointer_press(item_rect(item), pos.x))
+    {
+      m_drag = Drag::ITEM;
+    }
+  }
+  else if (m_scroll_mode && geom::contains(m_geometry, geom::fpoint(pos)))
+  {
+    m_drag = Drag::SCROLLBAR;
+    scroll_to_pointer(pos.y);
+  }
+}
+
+void
+MenuComponent::on_pointer_wheel(glm::vec2 const& pos, float movement)
+{
+  if (m_drag == Drag::NONE)
+  {
+    scroll_to(m_scroll_offset - static_cast<int>(movement));
+    if (m_scroll_mode)
+    {
+      select_item_at(pos);
     }
   }
 }

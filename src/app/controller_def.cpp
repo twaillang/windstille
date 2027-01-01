@@ -18,6 +18,8 @@
 
 #include "app/controller_def.hpp"
 
+#include <SDL.h>
+
 namespace windstille {
 
 wstinput::ControllerDescription get_windstille_controller_description()
@@ -64,7 +66,23 @@ wstinput::ControllerDescription get_windstille_controller_description()
   desc.add_ball("mouse-motion-x", MOUSE_MOTION_X);
   desc.add_ball("mouse-motion-y", MOUSE_MOTION_Y);
 
+  desc.add_pointer("pointer-x", POINTER_X);
+  desc.add_pointer("pointer-y", POINTER_Y);
+  desc.add_ball("pointer-wheel", POINTER_WHEEL);
+  desc.add_button("pointer-button", POINTER_BUTTON);
+  desc.add_button("pointer-back-button", POINTER_BACK_BUTTON);
+
   return desc;
+}
+
+void
+bind_pointer(wstinput::InputBindings& bindings)
+{
+  bindings.bind_mouse_motion(POINTER_X, 0, 0);
+  bindings.bind_mouse_motion(POINTER_Y, 0, 1);
+  bindings.bind_mouse_wheel(POINTER_WHEEL, 0, 1);
+  bindings.bind_mouse_button(POINTER_BUTTON, 0, SDL_BUTTON_LEFT);
+  bindings.bind_mouse_button(POINTER_BACK_BUTTON, 0, SDL_BUTTON_RIGHT);
 }
 
 } // namespace windstille

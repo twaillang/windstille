@@ -376,6 +376,7 @@ WindstilleMain::init_modules()
     g_app.input().bindings().bind_keyboard_button(MENU_RIGHT_BUTTON, SDL_SCANCODE_RIGHT);
     g_app.input().bindings().bind_keyboard_button(MENU_UP_BUTTON, SDL_SCANCODE_UP);
     g_app.input().bindings().bind_keyboard_button(MENU_DOWN_BUTTON, SDL_SCANCODE_DOWN);
+    bind_pointer(g_app.input().bindings());
 
     // Prefer a single GameController profile. Stacking r36s.scm + gamepad.scm
     // duplicated every binding and made the D-pad skip menu entries.

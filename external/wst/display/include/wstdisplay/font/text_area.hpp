@@ -45,6 +45,7 @@ public:
 
   float get_scroll_offset() const;
   void set_scroll_offset(float s);
+  float get_max_scroll_offset() const;
 
 private:
   std::unique_ptr<TextAreaImpl> impl;

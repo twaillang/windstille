@@ -3,6 +3,8 @@
 
 #include <wstgui/menu_item.hpp>
 
+#include <cmath>
+
 #include <wstdisplay/canvas.hpp>
 
 #include <wstgui/menu_component.hpp>
@@ -60,6 +62,18 @@ MenuItem::update(float delta)
     fade_timer = 0.0f;
 }
 
+bool
+MenuItem::pointer_press(const geom::frect& /*rect*/, float /*x*/)
+{
+  click();
+  return false;
+}
+
+void
+MenuItem::pointer_drag(const geom::frect& /*rect*/, float /*x*/)
+{
+}
+
 EnumMenuItem::EnumMenuItem(MenuComponent* parent_,
                            const std::string& label_, int index_)
   : MenuItem(parent_, label_),
@@ -100,6 +114,13 @@ EnumMenuItem::decr()
   if (index >= static_cast<int>(labels.size()))
     index = 0;
   on_change(labels[index].value);
+}
+
+bool
+EnumMenuItem::pointer_press(const geom::frect& /*rect*/, float /*x*/)
+{
+  decr();
+  return false;
 }
 
 void
@@ -158,12 +179,49 @@ SliderMenuItem::incr()
   on_change(value);
 }
 
+geom::frect
+SliderMenuItem::bar_rect(const geom::frect& rect) const
+{
+  float const total_width = 200.0f;
+  return geom::frect(glm::vec2(rect.right() - 4.0f - total_width, rect.top() + 4.0f),
+                     geom::fsize(total_width, rect.height() - 8.0f));
+}
+
+bool
+SliderMenuItem::pointer_press(const geom::frect& rect, float x)
+{
+  if (x < bar_rect(rect).left() - 8.0f)
+  {
+    return false;
+  }
+  else
+  {
+    pointer_drag(rect, x);
+    return true;
+  }
+}
+
+void
+SliderMenuItem::pointer_drag(const geom::frect& rect, float x)
+{
+  geom::frect const bar = bar_rect(rect);
+  float const fraction = std::clamp((x - bar.left()) / bar.width(), 0.0f, 1.0f);
+  float const steps = std::round(fraction * static_cast<float>(max_value - min_value) / static_cast<float>(step));
+  int const new_value = std::min(min_value + static_cast<int>(steps) * step, max_value);
+
+  if (new_value != value)
+  {
+    value = new_value;
+    on_change(value);
+  }
+}
+
 void
 SliderMenuItem::draw(wstdisplay::Canvas& canvas, const geom::frect& rect, bool is_active)
 {
   MenuItem::draw(canvas, rect, is_active);
-  float total_width = 200.0f;
-  float width = total_width * static_cast<float>(value) / static_cast<float>(max_value - min_value);
+  geom::frect const bar = bar_rect(rect);
+  float const width = bar.width() * static_cast<float>(value - min_value) / static_cast<float>(max_value - min_value);
 
   surf::Color color;
   if (is_active)
@@ -175,13 +233,12 @@ SliderMenuItem::draw(wstdisplay::Canvas& canvas, const geom::frect& rect, bool i
     color = surf::Color(0.75f, 0.75f, 0.75f, 1.0f);
   }
 
-  canvas.fill_rounded_rect(geom::frect(glm::vec2(rect.right() - 4.0f - total_width, rect.top() + 4.0f),
-                                   geom::fsize(width, rect.height() - 8)),
+  canvas.fill_rounded_rect(geom::frect(glm::vec2(bar.left(), bar.top()),
+                                       geom::fsize(width, bar.height())),
                              5.0f,
                              surf::Color(0.75f*color.r, 0.75f*color.g, 0.75f*color.b, color.a));
 
-  canvas.draw_rounded_rect(geom::frect(glm::vec2(rect.right() - 4.0f - total_width, rect.top() + 4.0f),
-                                   geom::fsize(total_width, rect.height() - 8)),
+  canvas.draw_rounded_rect(bar,
                              5.0f,
                              color);
 }

@@ -67,6 +67,13 @@ struct MouseMotionBallBinding
   int axis;
 };
 
+struct MouseWheelBinding
+{
+  int event;
+  int device;
+  int axis;
+};
+
 struct KeyboardButtonBinding
 {
   int event;
@@ -116,7 +123,7 @@ public:
   void bind_mouse_button(int event, int device, int button);
   void bind_mouse_motion(int event, int device, int axis);
   void bind_mouse_motion_ball(int event, int device, int axis);
-  void bind_mouse_wheel(int event, int device, int wheel);
+  void bind_mouse_wheel(int event, int device, int axis);
 
   void bind_wiimote_button(int event, int device, int button);
   void bind_wiimote_axis(int event, int device, int axis);
@@ -157,6 +164,7 @@ private:
   std::vector<MouseButtonBinding>   m_mouse_button_bindings;
   std::vector<MouseMotionBinding>   m_mouse_motion_bindings;
   std::vector<MouseMotionBallBinding>   m_mouse_motion_ball_bindings;
+  std::vector<MouseWheelBinding>   m_mouse_wheel_bindings;
 
   std::vector<WiimoteButtonBinding> m_wiimote_button_bindings;
   std::vector<WiimoteAxisBinding>   m_wiimote_axis_bindings;

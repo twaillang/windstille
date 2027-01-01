@@ -20,6 +20,7 @@
 #define HEADER_WINDSTILLE_APP_CONTROLLER_DEF_HPP
 
 #include <wstinput/controller_description.hpp>
+#include <wstinput/input_bindings.hpp>
 
 enum InputEventName
 {
@@ -60,6 +61,12 @@ enum InputEventName
   MENU_LEFT_BUTTON,
   MENU_RIGHT_BUTTON,
 
+  POINTER_X,
+  POINTER_Y,
+  POINTER_WHEEL,
+  POINTER_BUTTON,
+  POINTER_BACK_BUTTON,
+
   LAST_EVENT
 };
 
@@ -82,6 +89,8 @@ enum InputEventName
 namespace windstille {
 
 wstinput::ControllerDescription get_windstille_controller_description();
+
+void bind_pointer(wstinput::InputBindings& bindings);
 
 } // namespace windstille
 

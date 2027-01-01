@@ -47,8 +47,11 @@ public:
   void init() override
   {
     wstinput::ControllerDescription desc;
-    desc.add_pointer("pointer-x", MOUSE_MOTION_X);
-    desc.add_pointer("pointer-y", MOUSE_MOTION_Y);
+    desc.add_pointer("pointer-x", POINTER_X);
+    desc.add_pointer("pointer-y", POINTER_Y);
+    desc.add_ball("pointer-wheel", POINTER_WHEEL);
+    desc.add_button("pointer-button", POINTER_BUTTON);
+    desc.add_button("pointer-back-button", POINTER_BACK_BUTTON);
     desc.add_button("primary", PRIMARY_BUTTON);
     desc.add_button("secondary", SECONDARY_BUTTON);
     desc.add_button("escape", ESCAPE_BUTTON);
@@ -61,9 +64,11 @@ public:
 
     m_input = std::make_unique<wstinput::InputManagerSDL>(desc);
     auto& bindings = m_input->bindings();
-    bindings.bind_mouse_motion(MOUSE_MOTION_X, 0, 0);
-    bindings.bind_mouse_motion(MOUSE_MOTION_Y, 0, 1);
-    bindings.bind_mouse_button(PRIMARY_BUTTON, 0, SDL_BUTTON_LEFT);
+    bindings.bind_mouse_motion(POINTER_X, 0, 0);
+    bindings.bind_mouse_motion(POINTER_Y, 0, 1);
+    bindings.bind_mouse_wheel(POINTER_WHEEL, 0, 1);
+    bindings.bind_mouse_button(POINTER_BUTTON, 0, SDL_BUTTON_LEFT);
+    bindings.bind_mouse_button(POINTER_BACK_BUTTON, 0, SDL_BUTTON_RIGHT);
     bindings.bind_keyboard_button(ENTER_BUTTON, SDL_SCANCODE_RETURN);
     bindings.bind_keyboard_button(ESCAPE_BUTTON, SDL_SCANCODE_BACKSPACE);
     bindings.bind_keyboard_button(MENU_UP_BUTTON, SDL_SCANCODE_UP);

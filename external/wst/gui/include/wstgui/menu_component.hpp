@@ -41,6 +41,21 @@ private:
 
   void adjust_scroll_offset();
 
+  int visible_items() const;
+  geom::frect item_rect(int item) const;
+  int item_at(glm::vec2 const& pos) const;
+
+  void select_item_at(glm::vec2 const& pos);
+  void scroll_to(int offset);
+  void scroll_to_pointer(float y);
+
+  void on_pointer_motion(glm::vec2 const& pos);
+  void on_pointer_press(glm::vec2 const& pos);
+  void on_pointer_wheel(glm::vec2 const& pos, float movement);
+
+private:
+  enum class Drag { NONE, ITEM, SCROLLBAR };
+
 private:
   std::vector<std::unique_ptr<MenuItem>> m_items;
 
@@ -51,6 +66,7 @@ private:
   bool m_scroll_mode;
   int m_scroll_offset;
   int m_num_displayable_items;
+  Drag m_drag;
 
 private:
   MenuComponent (const MenuComponent&);
