@@ -29,8 +29,11 @@
 #include "app/menu_manager.hpp"
 #include "app/sound_manager.hpp"
 #include <wstdisplay/canvas.hpp>
+#include <wstdisplay/draw_params.hpp>
 #include <wstdisplay/font/font.hpp>
 #include <wstdisplay/opengl_window.hpp>
+#include <wstdisplay/surface.hpp>
+#include <wstdisplay/surface_manager.hpp>
 #include "engine/script_manager.hpp"
 #include "engine/sector.hpp"
 #include "font/fonts.hpp"
@@ -74,6 +77,7 @@ public:
   surf::Color fade_color;
 
   SpeechManager speech_manager;
+  wstdisplay::Surface energy_bar;
 
   // Active GUI Elements
   DialogManager dialog_manager;
@@ -99,6 +103,7 @@ public:
       fade_state(),
       fade_color(),
       speech_manager(),
+      energy_bar(g_app.surface().get(Pathname("images/energy_bar.png"))),
       dialog_manager(),
       conversation(),
       inventory(),
@@ -166,6 +171,33 @@ GameSessionImpl::draw(wstdisplay::Canvas& canvas)
                      surf::Color(0.0f, 0.0f, 0.0f, cutscene_value));
     canvas.fill_rect(geom::frect(geom::fpoint(0.0f, size.height() - border_size), geom::fsize(size.width(), border_size)),
                      surf::Color(0.0f, 0.0f, 0.0f, cutscene_value));
+  }
+
+  if (!cutscene_mode && !is_talking() && sector && sector->is_armed())
+  {
+    int energy = 0;
+    int max_energy = 0;
+    if (Player::current())
+    {
+      energy = Player::current()->get_energy();
+      max_energy = Player::current()->get_max_energy();
+    }
+    else if (Doll::current())
+    {
+      energy = Doll::current()->get_energy();
+      max_energy = Doll::current()->get_max_energy();
+    }
+
+    for (int i = 0; i < max_energy; ++i)
+    {
+      surf::Color const color = (i < energy)
+        ? surf::Color(1.0f, static_cast<float>(i) / static_cast<float>(max_energy), 0.0f, 1.0f)
+        : surf::Color(0.5f, 0.5f, 0.5f, 0.5f);
+      canvas.draw(energy_bar,
+                  wstdisplay::DrawParams()
+                  .set_pos(geom::fpoint(15.0f + static_cast<float>(i) * 10.0f, 15.0f))
+                  .set_color(color));
+    }
   }
 
   if (current_gui)
@@ -378,6 +410,18 @@ GameSession::change_sector(Pathname const& arg_filename)
       impl->fade_time  = 1.0f;
       impl->fade_state = GameSessionImpl::FADEOUT;
     }
+    impl->next_action = GameSessionImpl::CHANGE_SECTOR_ACTION;
+  }
+}
+
+void
+GameSession::restart_sector()
+{
+  if (impl->next_action == GameSessionImpl::NO_ACTION)
+  {
+    impl->fade_color = surf::Color(0.0f, 0.0f, 0.0f, 1.0f);
+    impl->fade_time = 1.0f;
+    impl->fade_state = GameSessionImpl::FADEOUT;
     impl->next_action = GameSessionImpl::CHANGE_SECTOR_ACTION;
   }
 }

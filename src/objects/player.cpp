@@ -115,7 +115,11 @@ Player::draw (SceneContext& sc)
                              surf::Color(1.0f, 0.0f, 0.0f, 0.5f));
   }
 
-  m_sprite.draw(sc.color(), pos, 100.0f);
+  bool const blink = hit_count > 0.0f && static_cast<int>(hit_count * 12.0f) % 2 != 0;
+  if (!blink)
+  {
+    m_sprite.draw(sc.color(), pos, 100.0f);
+  }
 
   Entity* obj = find_useable_entity();
   if (obj)
@@ -127,7 +131,7 @@ Player::draw (SceneContext& sc)
     sc.highlight().draw_text(*g_app.fonts().ttffont, geom::fpoint(obj->get_pos().x, obj->get_pos().y - 150), use_str);
   }
 
-  if (state == AIMING)
+  if (!blink && state == AIMING)
   {
     static_cast<Pistol*>(weapon.get())->draw(sc, get_hand_pos(), m_aim.get_direction(), 1.0f);
   }
@@ -176,6 +180,16 @@ Player::update(wstinput::Controller const& controller, float delta)
   else
   {
     weapon->update(delta);
+    hit_count = std::max(0.0f, hit_count - delta);
+
+    if (energy <= 0)
+    {
+      velocity.x = 0.0f;
+      velocity.y += GRAVITY * delta;
+      c_object->set_velocity(velocity);
+      pos = c_object->get_pos();
+      return;
+    }
 
     if (laser_pointer->is_active())
       laser_pointer->update(delta);
@@ -845,15 +859,14 @@ Player::get_max_energy() const
 void
 Player::hit(int points)
 {
-  if (energy > 0 && hit_count <= 0)
+  if (energy > 0 && hit_count <= 0.0f)
   {
-    energy -= points;
-    //hit_count = 1.0f;
+    energy = std::max(0, energy - points);
+    hit_count = 1.0f;
 
     if (energy <= 0)
     {
-      //switch_movement_state(KILLED);
-      hit_count = 0;
+      GameSession::current()->restart_sector();
     }
   }
 }

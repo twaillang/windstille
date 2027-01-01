@@ -42,6 +42,7 @@
 #include "navigation/edge_position.hpp"
 #include "navigation/navigation_graph.hpp"
 #include "navigation/node.hpp"
+#include "screen/game_session.hpp"
 #include <wstdisplay/canvas.hpp>
 #include "sprite3d/manager.hpp"
 
@@ -51,6 +52,7 @@ namespace {
 
 float const SHOULDER_HEIGHT = 175.0f;
 float const MUZZLE_DISTANCE = 36.0f;
+int const MAX_ENERGY = 16;
 
 }
 
@@ -62,7 +64,9 @@ Doll::Doll() :
   m_edge_position(),
   m_state(kNoState),
   m_aim(),
-  m_pistol()
+  m_pistol(),
+  m_energy(MAX_ENERGY),
+  m_hit_count(0.0f)
 {
   m_sprite = g_app.sprite3d().create(Pathname("models/characters/jane/jane.wsprite"));
 
@@ -83,17 +87,21 @@ Doll::set_pos(glm::vec2 const& pos)
 void
 Doll::draw (SceneContext& sc)
 {
+  bool const blink = m_hit_count > 0.0f && static_cast<int>(m_hit_count * 12.0f) % 2 != 0;
+  if (!blink)
   {
-    wstdisplay::Canvas& canvas = sc.color();
-    wstdisplay::Canvas::Scope scope(canvas);
-    canvas.translate(m_pos.x, m_pos.y);
-    canvas.scale(2.0f, 2.0f);
-    m_sprite.draw(canvas, glm::vec2(0.0f, 0.0f), 100.0f);
-  }
+    {
+      wstdisplay::Canvas& canvas = sc.color();
+      wstdisplay::Canvas::Scope scope(canvas);
+      canvas.translate(m_pos.x, m_pos.y);
+      canvas.scale(2.0f, 2.0f);
+      m_sprite.draw(canvas, glm::vec2(0.0f, 0.0f), 100.0f);
+    }
 
-  if (m_state == kAiming)
-  {
-    m_pistol.draw(sc, get_hand_pos(), m_aim.get_direction(), 2.0f);
+    if (m_state == kAiming)
+    {
+      m_pistol.draw(sc, get_hand_pos(), m_aim.get_direction(), 2.0f);
+    }
   }
 
   if (Entity const* entity = find_useable_entity())
@@ -121,6 +129,13 @@ Doll::update (float /*delta*/)
 void
 Doll::update(wstinput::Controller const& controller, float delta)
 {
+  m_hit_count = std::max(0.0f, m_hit_count - delta);
+
+  if (m_energy <= 0)
+  {
+    return;
+  }
+
   glm::vec2 stick(controller.get_axis_state(X_AXIS) * delta * 200.0f,
                  controller.get_axis_state(Y_AXIS) * delta * 200.0f);
 
@@ -180,6 +195,27 @@ Doll::update_aim(wstinput::Controller const& controller, float delta)
   {
     set_state_standing();
     m_sprite.set_rot(m_aim.is_east());
+  }
+}
+
+int
+Doll::get_max_energy() const
+{
+  return MAX_ENERGY;
+}
+
+void
+Doll::hit(int points)
+{
+  if (m_energy > 0 && m_hit_count <= 0.0f)
+  {
+    m_energy = std::max(0, m_energy - points);
+    m_hit_count = 1.0f;
+
+    if (m_energy <= 0)
+    {
+      GameSession::current()->restart_sector();
+    }
   }
 }
 

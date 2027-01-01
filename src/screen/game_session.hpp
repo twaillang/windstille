@@ -68,6 +68,7 @@ public:
 
   /** Fades out then switches sectors and fades in again */
   void change_sector(Pathname const& filename);
+  void restart_sector();
 
   /** Set the GameSession into a mode for cutscenes, this means for
       most part to switch into a 16:9 viewmode with black borders */

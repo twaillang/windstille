@@ -69,6 +69,8 @@ private:
   State m_state;
   Aim m_aim;
   Pistol m_pistol;
+  int m_energy;
+  float m_hit_count;
 
 public:
   Doll();
@@ -81,6 +83,9 @@ public:
   glm::vec2 get_pos() const { return m_pos; }
   void set_pos(glm::vec2 const& pos);
   void set_armed(bool armed) { m_aim.set_enabled(armed); }
+  int get_energy() const { return m_energy; }
+  int get_max_energy() const;
+  void hit(int points);
 
 private:
   void walk(glm::vec2 const& adv);
